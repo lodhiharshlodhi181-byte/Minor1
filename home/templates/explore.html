@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Destinations</title>
+    {% include "sidebar_styles.html" %}
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .search-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        input, select, button {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        button {
+            background: #4f46e5;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+
+        .places {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+        }
+
+        .place-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .category {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .score {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        #message {
+            margin: 15px 0;
+            color: #64708a;
+            font-size: 14px;
+        }
+
+        .explore-heading {
+            margin-bottom: 26px;
+        }
+
+        .explore-heading .eyebrow {
+            margin: 0 0 9px;
+            color: #6d28d9;
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .explore-heading h1 {
+            margin: 0 0 8px;
+            color: #17213a;
+            font-size: clamp(30px, 4vw, 42px);
+            letter-spacing: -0.05em;
+        }
+
+        .explore-heading p {
+            margin: 0;
+            color: #64708a;
+            line-height: 1.6;
+        }
+
+        .search-card {
+            margin-bottom: 28px;
+            padding: 18px;
+            border: 1px solid #e8eaf1;
+            border-radius: 17px;
+            background: #fff;
+            box-shadow: 0 12px 32px #202d4d0a;
+        }
+
+        .search-box {
+            margin: 0;
+        }
+
+        .search-box input,
+        .search-box select {
+            min-height: 48px;
+            border-color: #dce1ec;
+            border-radius: 10px;
+            background: #fff;
+        }
+
+        .search-box input:focus,
+        .search-box select:focus {
+            border-color: #a78bfa;
+            outline: none;
+            box-shadow: 0 0 0 3px #7c3aed1a;
+        }
+
+        .search-box button {
+            min-height: 48px;
+            padding-inline: 20px;
+            border-radius: 10px;
+            background: #6d28d9;
+            font-weight: 700;
+        }
+
+        .search-box button:hover {
+            background: #5120b2;
+        }
+
+        .places-heading {
+            margin-bottom: 14px;
+            color: #17213a;
+            font-size: 19px;
+            letter-spacing: -0.03em;
+        }
+
+        .place-card {
+            border: 1px solid #e8eaf1;
+            border-radius: 16px;
+            box-shadow: 0 10px 24px #202d4d08;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .place-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 30px #202d4d12;
+        }
+    </style>
+    {% include "app_theme.html" %}
+</head>
+
+<body class="with-navbar-layout tm-app-page">
+{% include "sidebar.html" %}
+<div class="container">
+    <header class="explore-heading">
+        <p class="eyebrow">Make your next trip memorable</p>
+        <h1>Explore destinations</h1>
+        <p>Find places worth visiting and start building your next adventure.</p>
+    </header>
+
+    <section class="search-card" aria-label="Search destinations">
+      <div class="search-box">
+        <input
+            type="text"
+            id="destination"
+            placeholder="Enter city, e.g. Bhopal"
+        >
+
+        <select id="category">
+            <option value="">All Categories</option>
+            <option value="Lake">Lake</option>
+            <option value="Religious">Religious</option>
+            <option value="Historical">Historical</option>
+            <option value="Wildlife">Wildlife</option>
+            <option value="Museum">Museum</option>
+            <option value="Park">Park</option>
+        </select>
+
+        <button onclick="searchPlaces()">Search</button>
+      </div>
+    </section>
+
+    <p id="message"></p>
+    <h2 class="places-heading">Discover places</h2>
+    <div class="places" id="places"></div>
+</div>
+
+<script>
+async function searchPlaces() {
+    const destination =
+        document.getElementById("destination").value.trim();
+
+    const category =
+        document.getElementById("category").value;
+
+    const placesContainer = document.getElementById("places");
+    const message = document.getElementById("message");
+
+    placesContainer.replaceChildren();
+
+    if (!destination) {
+        message.textContent = "Please enter a destination.";
+        return;
+    }
+
+    message.textContent = "Searching places...";
+
+    try {
+        const params = new URLSearchParams({
+            destination: destination,
+            category: category
+        });
+
+        const response = await fetch(
+            `/api/places/?${params.toString()}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch places.");
+        }
+
+        const result = await response.json();
+        const places = result.places;
+
+        message.textContent = places.length
+            ? `${places.length} places found`
+            : "No places found in this destination.";
+
+        places.forEach(place => {
+            const card = document.createElement("div");
+            card.className = "place-card";
+
+            const title = document.createElement("h3");
+            title.textContent = place.place_name;
+
+            const city = document.createElement("p");
+            city.textContent = `Destination: ${place.city}`;
+
+            const categoryTag = document.createElement("span");
+            categoryTag.className = "category";
+            categoryTag.textContent = place.category;
+
+            const score = document.createElement("p");
+            score.className = "score";
+            score.textContent =
+                `Popularity Score: ${place.popularity_score}`;
+
+            card.append(title, city, categoryTag, score);
+            placesContainer.appendChild(card);
+        });
+
+    } catch (error) {
+        message.textContent =
+            "Could not load places. Check your Django server and API URL.";
+    }
+}
+
+document.getElementById("destination").addEventListener(
+    "keydown",
+    event => {
+        if (event.key === "Enter") searchPlaces();
+    }
+);
+</script>
+</body>
+</html>

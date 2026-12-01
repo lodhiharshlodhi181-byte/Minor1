@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>TravelMate - Plan your trip</title>
+    {% include "sidebar_styles.html" %}
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            color: #17213a;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+                BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        main {
+            width: min(100%, 980px);
+            margin: 0 auto;
+        }
+
+        .page-heading {
+            margin: 8px 0 24px;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: #6d28d9;
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: clamp(30px, 4vw, 42px);
+            letter-spacing: -0.05em;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: #64708a;
+            line-height: 1.6;
+        }
+
+        .form-card,
+        .result-card {
+            padding: 26px;
+            border: 1px solid #e8eaf1;
+            border-radius: 17px;
+            background: #fff;
+            box-shadow: 0 12px 32px #202d4d0a;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .field {
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .field label,
+        fieldset legend {
+            color: #28334b;
+            font-size: 14px;
+            font-weight: 650;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            min-height: 46px;
+            padding: 10px 12px;
+            border: 1px solid #dce1ec;
+            border-radius: 10px;
+            background: #fff;
+            color: #17213a;
+            font: inherit;
+        }
+
+        fieldset {
+            grid-column: 1 / -1;
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+
+        .category-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .category-choice {
+            display: inline-flex;
+            min-height: 40px;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border: 1px solid #e1e4ed;
+            border-radius: 999px;
+            color: #46516b;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .category-choice input {
+            accent-color: #6d28d9;
+        }
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .generate-button {
+            min-height: 48px;
+            padding: 0 20px;
+            border: 0;
+            border-radius: 10px;
+            background: #6d28d9;
+            color: #fff;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+        }
+
+        .generate-button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+        }
+
+        .status {
+            min-height: 24px;
+            margin: 18px 0 0;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .status.error {
+            color: #b42318;
+        }
+
+        .result-card {
+            margin-top: 22px;
+        }
+
+        .result-card h2 {
+            margin: 0 0 14px;
+            font-size: 21px;
+        }
+
+        .itinerary h2,
+        .itinerary h3 {
+            margin: 22px 0 10px;
+            color: #34204f;
+        }
+
+        .itinerary h2:first-child,
+        .itinerary h3:first-child {
+            margin-top: 0;
+        }
+
+        .itinerary h2 {
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee8f8;
+            font-size: 19px;
+        }
+
+        .itinerary h3 {
+            font-size: 16px;
+        }
+
+        .itinerary p,
+        .itinerary ul,
+        .itinerary ol {
+            margin: 8px 0;
+            color: #344054;
+            line-height: 1.75;
+            overflow-wrap: anywhere;
+        }
+
+        .itinerary ul,
+        .itinerary ol {
+            padding-left: 22px;
+        }
+
+        .itinerary-place-images {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 170px));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .itinerary-place-image-card {
+            overflow: hidden;
+            width: 100%;
+            border: 1px solid #e1e4ed;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .itinerary-place-image {
+            display: block;
+            width: 100%;
+            height: 105px;
+            background: #f1f5f9;
+            object-fit: cover;
+        }
+
+        .itinerary-place-image-caption {
+            display: block;
+            padding: 7px 9px;
+            color: #64708a;
+            font-size: 13px;
+            line-height: 1.5;
+            text-decoration: none;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            .form-card,
+            .result-card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full,
+            fieldset {
+                grid-column: auto;
+            }
+
+            .form-actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+        }
+    </style>
+    {% include "app_theme.html" %}
+</head>
+<body class="with-navbar-layout tm-app-page">
+{% include "sidebar.html" %}
+
+<main>
+    <header class="page-heading">
+        <p class="eyebrow">Your next adventure starts here</p>
+        <h1>Plan your trip</h1>
+        <p class="subtitle">Tell our AI travel agents what you have in mind and get a personalized itinerary.</p>
+    </header>
+
+    <form class="form-card" id="tripForm">
+        <div class="form-grid">
+            <div class="field full">
+                <label for="destination">Destination</label>
+                <input id="destination" name="destination" type="text"
+                       placeholder="e.g. Jaipur, Rajasthan" maxlength="120" required>
+            </div>
+            <div class="field">
+                <label for="people">Travellers</label>
+                <input id="people" name="people" type="number" min="1" max="30" value="2" required>
+            </div>
+            <div class="field">
+                <label for="budget">Total budget (₹)</label>
+                <input id="budget" name="budget" type="number" min="1" step="1"
+                       placeholder="e.g. 25000" required>
+            </div>
+            <div class="field">
+                <label for="startDate">Start date</label>
+                <input id="startDate" name="startDate" type="date" required>
+            </div>
+            <div class="field">
+                <label for="endDate">End date</label>
+                <input id="endDate" name="endDate" type="date" required>
+            </div>
+            <div class="field">
+                <label for="travelStyle">Travel style</label>
+                <select id="travelStyle" name="travelStyle">
+                    <option value="balanced">Balanced</option>
+                    <option value="budget">Budget-friendly</option>
+                    <option value="comfort">Comfort</option>
+                    <option value="luxury">Luxury</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="transport">Preferred transport</label>
+                <select id="transport" name="transport">
+                    <option value="public">Public transport</option>
+                    <option value="train">Train</option>
+                    <option value="flight">Flight</option>
+                    <option value="private">Private cab</option>
+                </select>
+            </div>
+            <fieldset>
+                <legend>What would you like to explore?</legend>
+                <div class="category-list">
+                    <label class="category-choice"><input type="checkbox" name="category" value="Culture"> Culture</label>
+                    <label class="category-choice"><input type="checkbox" name="category" value="Nature"> Nature</label>
+                    <label class="category-choice"><input type="checkbox" name="category" value="Food"> Food</label>
+                    <label class="category-choice"><input type="checkbox" name="category" value="Adventure"> Adventure</label>
+                    <label class="category-choice"><input type="checkbox" name="category" value="Shopping"> Shopping</label>
+                </div>
+            </fieldset>
+        </div>
+        <div class="form-actions">
+            <button class="generate-button" id="generateBtn" type="submit">Generate Trip Plan</button>
+            <span class="subtitle">It may take a little while to prepare your itinerary.</span>
+        </div>
+        <p class="status" id="message" role="status" aria-live="polite"></p>
+    </form>
+
+    <section class="result-card" id="resultCard" aria-labelledby="resultTitle" hidden>
+        <h2 id="resultTitle">Your AI trip plan</h2>
+        <div class="itinerary" id="itinerary"></div>
+    </section>
+</main>
+
+<script>
+const tripForm = document.getElementById("tripForm");
+const generateButton = document.getElementById("generateBtn");
+const messageDiv = document.getElementById("message");
+const itineraryDiv = document.getElementById("itinerary");
+const resultCard = document.getElementById("resultCard");
+const destinationInput = document.getElementById("destination");
+const tripDestinationStorageKey = "travelmatePlanTripDestination";
+
+destinationInput.value = sessionStorage.getItem(tripDestinationStorageKey) || "";
+destinationInput.addEventListener("input", () => {
+    sessionStorage.setItem(tripDestinationStorageKey, destinationInput.value.trim());
+});
+
+function appendPlaceImages(element, text, places) {
+    const mentionedPlaces = places
+        .filter(place =>
+            place.place_name &&
+            text.toLocaleLowerCase().includes(place.place_name.toLocaleLowerCase())
+        )
+        .sort((first, second) => second.place_name.length - first.place_name.length);
+    if (!mentionedPlaces.length) return;
+
+    const imageList = document.createElement("div");
+    imageList.className = "itinerary-place-images";
+    for (const place of mentionedPlaces) {
+        if (!String(place.image_url || "").startsWith("https://")) continue;
+        const card = document.createElement("figure");
+        card.className = "itinerary-place-image-card";
+
+        const link = document.createElement("a");
+        link.href = place.image_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        const image = document.createElement("img");
+        image.className = "itinerary-place-image";
+        image.src = place.image_url;
+        image.alt = place.place_name;
+        image.loading = "lazy";
+        image.referrerPolicy = "no-referrer";
+        link.appendChild(image);
+        card.appendChild(link);
+
+        const caption = document.createElement("figcaption");
+        caption.className = "itinerary-place-image-caption";
+        caption.textContent = place.place_name;
+        card.appendChild(caption);
+        imageList.appendChild(card);
+    }
+    if (imageList.childElementCount) element.appendChild(imageList);
+}
+
+function renderItinerary(markdown, places) {
+    const fragment = document.createDocumentFragment();
+    let activeList = null;
+    const destinationPlaces = Array.isArray(places) ? places : [];
+
+    for (const line of String(markdown).split(/\r?\n/)) {
+        const heading = line.match(/^(#{1,3})\s+(.+)$/);
+        if (heading) {
+            activeList = null;
+            const container = document.createElement("div");
+            const element = document.createElement(`h${heading[1].length}`);
+            element.textContent = heading[2].trim();
+            container.appendChild(element);
+            appendPlaceImages(container, heading[2].trim(), destinationPlaces);
+            fragment.appendChild(container);
+            continue;
+        }
+
+        const unorderedItem = line.match(/^\s*[-*]\s+(.+)$/);
+        const orderedItem = line.match(/^\s*\d+[.)]\s+(.+)$/);
+        const item = unorderedItem || orderedItem;
+        if (item) {
+            const listTag = orderedItem ? "OL" : "UL";
+            if (!activeList || activeList.tagName !== listTag) {
+                activeList = document.createElement(listTag.toLowerCase());
+                fragment.appendChild(activeList);
+            }
+            const listItem = document.createElement("li");
+            const text = item[1].trim();
+            listItem.appendChild(document.createTextNode(text));
+            appendPlaceImages(listItem, text, destinationPlaces);
+            activeList.appendChild(listItem);
+            continue;
+        }
+
+        activeList = null;
+        if (line.trim()) {
+            const container = document.createElement("div");
+            const paragraph = document.createElement("p");
+            const text = line.trim();
+            paragraph.textContent = text;
+            container.appendChild(paragraph);
+            appendPlaceImages(container, text, destinationPlaces);
+            fragment.appendChild(container);
+        }
+    }
+
+    itineraryDiv.replaceChildren(fragment);
+}
+
+function parseBudgetBreakdown(markdown) {
+    const section = String(markdown).match(
+        /^#{1,3}\s+Budget breakdown\s*\r?\n([\s\S]*?)(?=^#{1,3}\s+|(?![\s\S]))/im
+    );
+    if (!section) return null;
+
+    const readAmount = label => {
+        const escapedLabel = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const match = section[1].match(new RegExp(
+            `^\\s*(?:[-*]\\s*)?(?:\\*\\*)?${escapedLabel}(?:\\*\\*)?\\s*:\\s*\\u20B9\\s*([\\d,]+(?:\\.\\d+)?)`,
+            "im"
+        ));
+        return match ? Number(match[1].replace(/,/g, "")) : null;
+    };
+
+    return {
+        food: readAmount("Food"),
+        localTransport: readAmount("Local transport"),
+        activities: readAmount("Activities and entry fees"),
+        other: readAmount("Other"),
+        accommodation: readAmount("Accommodation"),
+        arrivalDeparture: readAmount("Arrival/departure transport")
+    };
+}
+
+tripForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!tripForm.reportValidity()) return;
+
+    const startDate = document.getElementById("startDate").value;
+    const endDate = document.getElementById("endDate").value;
+    if (endDate < startDate) {
+        messageDiv.textContent = "End date must be on or after the start date.";
+        messageDiv.classList.add("error");
+        return;
+    }
+
+    const payload = {
+        destination: document.getElementById("destination").value.trim(),
+        people: Number(document.getElementById("people").value),
+        startDate,
+        endDate,
+        budget: document.getElementById("budget").value,
+        travelStyle: document.getElementById("travelStyle").value,
+        transport: document.getElementById("transport").value,
+        categories: Array.from(
+            document.querySelectorAll('input[name="category"]:checked')
+        ).map((checkbox) => checkbox.value)
+    };
+
+    messageDiv.classList.remove("error");
+    messageDiv.textContent = "AI agents are preparing your trip plan…";
+    itineraryDiv.textContent = "";
+    resultCard.hidden = true;
+    generateButton.disabled = true;
+    generateButton.textContent = "Generating…";
+
+    try {
+        const response = await fetch("/api/generate-trip/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": document.querySelector('meta[name="csrf-token"]').content
+            },
+            body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "The trip plan could not be generated.");
+        }
+
+        const itinerary = data.itinerary || "";
+        renderItinerary(itinerary, data.places);
+        const tripDays = Math.max(
+            1,
+            Math.round(
+                (Date.parse(`${payload.endDate}T00:00:00Z`) -
+                    Date.parse(`${payload.startDate}T00:00:00Z`)) / 86400000
+            ) + 1
+        );
+        sessionStorage.setItem("travelmateTripPlan", JSON.stringify({
+            destination: payload.destination,
+            destinationCity: payload.destination,
+            startDate: payload.startDate,
+            endDate: payload.endDate,
+            days: tripDays,
+            people: payload.people,
+            budget: Number(payload.budget) || 0,
+            travelStyle: payload.travelStyle,
+            transportMode: payload.transport,
+            places: [],
+            budgetBreakdown: parseBudgetBreakdown(itinerary),
+            itinerary
+        }));
+        resultCard.hidden = false;
+        messageDiv.textContent = "Your personalized trip plan is ready.";
+    } catch (error) {
+        messageDiv.textContent = error.message || "Could not connect to the server. Please try again.";
+        messageDiv.classList.add("error");
+    } finally {
+        generateButton.disabled = false;
+        generateButton.textContent = "Generate Trip Plan";
+    }
+});
+</script>
+</body>
+</html>

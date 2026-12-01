@@ -1,0 +1,269 @@
+<style>
+    .app-navbar {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        z-index: 20;
+        width: min(1000px, calc(100% - 48px));
+        min-height: 64px;
+        display: grid;
+        grid-template-columns: minmax(150px, 1fr) auto minmax(110px, 1fr);
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        transform: translateX(-50%);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.79);
+        box-shadow: 0 10px 32px rgba(37, 76, 136, 0.09);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+    }
+
+    .app-navbar-logo {
+        display: inline-flex;
+        align-items: center;
+        justify-self: start;
+        gap: 9px;
+        color: #102143;
+        font-size: 22px;
+        font-weight: 750;
+        letter-spacing: -0.5px;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .app-navbar-mark {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 11px;
+        background: #092044;
+        color: #fff;
+        font-size: 21px;
+        line-height: 1;
+    }
+
+    .app-navbar-brand-main {
+        color: #102143;
+    }
+
+    .app-navbar-brand-accent {
+        color: #2874ff;
+    }
+
+    .app-navbar-links {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+    }
+
+    .app-navbar-links a {
+        flex: 0 0 auto;
+        padding: 9px 10px;
+        border-radius: 999px;
+        color: #526785;
+        font-size: 16px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .app-navbar-links a:hover,
+    .app-navbar-links a:focus-visible,
+    .app-navbar-links a[aria-current="page"] {
+        background: rgba(40, 116, 255, 0.09);
+        color: #155fe0;
+        outline: none;
+    }
+
+    .app-navbar-bookings {
+        position: relative;
+        flex: 0 0 auto;
+    }
+
+    .app-navbar-bookings > summary {
+        display: flex;
+        align-items: center;
+        padding: 9px 10px;
+        border-radius: 999px;
+        color: #526785;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        list-style: none;
+        white-space: nowrap;
+    }
+
+    .app-navbar-bookings > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .app-navbar-bookings > summary::after {
+        width: 6px;
+        height: 6px;
+        margin: -3px 0 0 7px;
+        border-right: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        content: "";
+        transform: rotate(45deg);
+        transition: transform 0.2s ease;
+    }
+
+    .app-navbar-bookings[open] > summary::after {
+        margin-top: 3px;
+        transform: rotate(225deg);
+    }
+
+    .app-navbar-bookings > summary:hover,
+    .app-navbar-bookings > summary:focus-visible,
+    .app-navbar-bookings > summary[aria-current="page"] {
+        background: rgba(40, 116, 255, 0.09);
+        color: #155fe0;
+        outline: none;
+    }
+
+    .app-navbar-menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        z-index: 30;
+        min-width: 150px;
+        padding: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 12px 30px rgba(37, 76, 136, 0.16);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+    }
+
+    .app-navbar-links .app-navbar-menu a {
+        display: block;
+        padding: 10px 12px;
+        border-radius: 9px;
+        color: #526785;
+        font-size: 16px;
+    }
+
+    .app-navbar-links .app-navbar-menu a:hover,
+    .app-navbar-links .app-navbar-menu a:focus-visible {
+        background: rgba(40, 116, 255, 0.09);
+        color: #155fe0;
+    }
+
+    .app-navbar-account {
+        min-width: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-self: end;
+        gap: 7px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: linear-gradient(105deg, #2874ff, #10bfe9);
+        box-shadow: 0 5px 14px rgba(40, 116, 255, 0.2);
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .app-navbar-account:hover,
+    .app-navbar-account:focus-visible {
+        filter: brightness(0.96);
+        outline: 2px solid rgba(40, 116, 255, 0.25);
+        outline-offset: 3px;
+    }
+
+    .app-navbar-account svg {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 auto;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2;
+    }
+
+    .app-navbar-account-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    body.with-navbar-layout {
+        margin: 0 !important;
+        padding: 106px 24px 30px !important;
+    }
+
+    @media (max-width: 900px) {
+        .app-navbar {
+            top: 12px;
+            width: calc(100% - 24px);
+            min-height: 0;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 6px 10px;
+            padding: 8px 12px;
+            border-radius: 22px;
+        }
+
+        .app-navbar-links {
+            grid-column: 1 / -1;
+            grid-row: 2;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            overflow: visible;
+            padding-bottom: 2px;
+        }
+
+        .app-navbar-links a {
+            padding: 8px 10px;
+            font-size: 16px;
+        }
+
+        .app-navbar-bookings > summary {
+            padding: 8px 10px;
+            font-size: 16px;
+        }
+
+        .app-navbar-account {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        body.with-navbar-layout {
+            padding: 175px 14px 22px !important;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .app-navbar {
+            width: calc(100% - 16px);
+            padding: 8px 9px;
+        }
+
+        .app-navbar-logo {
+            gap: 7px;
+            font-size: 19px;
+        }
+
+        .app-navbar-account {
+            gap: 5px;
+            padding: 9px 11px;
+        }
+
+        .app-navbar-links a {
+            padding: 7px 9px;
+            font-size: 15px;
+        }
+
+        .app-navbar-bookings > summary {
+            padding: 7px 9px;
+            font-size: 15px;
+        }
+    }
+</style>

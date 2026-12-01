@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - TravelMate</title>
+    {% include "sidebar_styles.html" %}
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f5f7fb;
+            color: #1e293b;
+            font-family: Arial, sans-serif;
+        }
+
+        main {
+            width: min(760px, 100%);
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+        }
+
+        .subtitle {
+            margin: 0 0 24px;
+            color: #64748b;
+        }
+
+        .profile-card {
+            padding: 28px;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 4px 15px #00000008;
+        }
+
+        .profile-avatar {
+            display: grid;
+            width: 64px;
+            height: 64px;
+            margin-bottom: 20px;
+            place-items: center;
+            border-radius: 50%;
+            background: #f3e8ff;
+            color: #6d28d9;
+            font-size: 32px;
+        }
+
+        .profile-details {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .profile-detail span {
+            display: block;
+            margin-bottom: 6px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .profile-detail strong {
+            overflow-wrap: anywhere;
+        }
+
+        .profile-logout {
+            display: inline-block;
+            margin-top: 24px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            background: #dc2626;
+            color: #fff;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .profile-logout:hover,
+        .profile-logout:focus-visible {
+            background: #b91c1c;
+        }
+
+        .saved-itineraries {
+            margin-top: 32px;
+        }
+
+        .saved-itinerary-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .saved-itinerary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 22px;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 4px 15px #00000008;
+        }
+
+        .saved-itinerary h3 {
+            margin: 0 0 6px;
+        }
+
+        .saved-itinerary p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .saved-itinerary a {
+            flex: 0 0 auto;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #6d28d9;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .empty-itineraries {
+            padding: 20px;
+            border-radius: 12px;
+            background: #fff;
+            color: #64748b;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 22px 14px;
+            }
+
+            .profile-card {
+                padding: 22px;
+            }
+
+            .profile-details {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .saved-itinerary {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+    {% include "app_theme.html" %}
+</head>
+<body class="with-navbar-layout tm-app-page">
+    {% include "sidebar.html" %}
+    <main>
+        <h1>My Profile</h1>
+        <p class="subtitle">Your account details from sign up.</p>
+        <section class="profile-card" aria-label="Profile details">
+            <div class="profile-avatar" aria-hidden="true">♙</div>
+            <div class="profile-details">
+                <div class="profile-detail">
+                    <span>Full name</span>
+                    <strong>{{ profile_user.full_name }}</strong>
+                </div>
+                <div class="profile-detail">
+                    <span>Username</span>
+                    <strong>{{ profile_user.username }}</strong>
+                </div>
+                <div class="profile-detail">
+                    <span>Email</span>
+                    <strong>{{ profile_user.email }}</strong>
+                </div>
+                <div class="profile-detail">
+                    <span>Contact number</span>
+                    <strong>{{ profile_user.contact_no }}</strong>
+                </div>
+            </div>
+            <a class="profile-logout" href="{% url 'logout' %}">Logout</a>
+        </section>
+        <section class="saved-itineraries" aria-labelledby="savedItinerariesTitle">
+            <h2 id="savedItinerariesTitle">Saved itineraries</h2>
+            {% if saved_itineraries %}
+            <div class="saved-itinerary-list">
+                {% for itinerary in saved_itineraries %}
+                <article class="saved-itinerary">
+                    <div>
+                        <h3>{{ itinerary.destination|default:"Saved trip" }}</h3>
+                        <p>
+                            {{ itinerary.plan.days|default:"—" }} day(s)
+                            · {{ itinerary.plan.places|length }} selected place(s)
+                        </p>
+                    </div>
+                    <a href="{% url 'itinerary' %}?saved_id={{ itinerary.pk }}&amp;show_summary=1">
+                        View itinerary
+                    </a>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-itineraries">
+                You haven’t saved an itinerary yet. Your trips will appear here after you save them.
+            </p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

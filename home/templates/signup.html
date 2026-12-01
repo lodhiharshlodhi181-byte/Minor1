@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - TravelMate</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f5f7fb;
+            color: #1e293b;
+            font-family: Arial, sans-serif;
+        }
+
+        main {
+            width: min(680px, 100%);
+            margin: 0 auto;
+        }
+
+        .signup-card {
+            padding: 32px;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 8px 30px #1e293b0a;
+        }
+
+        .signup-heading {
+            margin-bottom: 26px;
+            text-align: center;
+        }
+
+        .signup-heading h1 {
+            margin: 0 0 8px;
+            color: #6d28d9;
+            font-size: 28px;
+        }
+
+        .signup-heading p {
+            margin: 0;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .field {
+            min-width: 0;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            color: #172b4d;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .field input {
+            width: 100%;
+            min-height: 44px;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #fff;
+            color: #172b4d;
+            font: inherit;
+        }
+
+        .field input:focus {
+            border-color: #8b5cf6;
+            outline: 3px solid #7c3aed1a;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .error {
+            margin: 0 0 18px;
+            padding: 12px 14px;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .submit-button {
+            width: 100%;
+            min-height: 46px;
+            margin-top: 24px;
+            border: 0;
+            border-radius: 8px;
+            background: #6d28d9;
+            color: #fff;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+            transition: background-color 0.2s ease;
+        }
+
+        .submit-button:hover,
+        .submit-button:focus-visible {
+            background: #5b21b6;
+        }
+
+        .login-prompt {
+            margin: 22px 0 0;
+            color: #64748b;
+            text-align: center;
+        }
+
+        .login-prompt a {
+            color: #6d28d9;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .login-prompt a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 22px 14px;
+            }
+
+            .signup-card {
+                padding: 24px 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+        }
+    </style>
+    {% include "app_theme.html" %}
+</head>
+<body class="tm-auth-page">
+    <main>
+        <section class="signup-card">
+            <header class="signup-heading">
+                <h1>Create your account</h1>
+                <p>Sign up to plan trips and keep your itineraries saved.</p>
+            </header>
+
+            {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+            {% endif %}
+
+            <form method="POST" action="{% url 'signup' %}">
+                {% csrf_token %}
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="full_name">Full name</label>
+                        <input id="full_name" type="text" name="full_name"
+                               autocomplete="name" value="{{ request.POST.full_name }}"
+                               maxlength="100" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="contact_no">Contact number</label>
+                        <input id="contact_no" type="tel" name="contact_no"
+                               autocomplete="tel" inputmode="numeric"
+                               pattern="[0-9]{10}" maxlength="10"
+                               value="{{ request.POST.contact_no }}" required>
+                    </div>
+
+                    <div class="field full">
+                        <label for="email">Email</label>
+                        <input id="email" type="email" name="email"
+                               autocomplete="email" value="{{ request.POST.email }}"
+                               maxlength="254" required>
+                    </div>
+
+                    <div class="field full">
+                        <label for="username">Username</label>
+                        <input id="username" type="text" name="username"
+                               autocomplete="username" value="{{ request.POST.username }}"
+                               maxlength="50" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <input id="password" type="password" name="password"
+                               autocomplete="new-password" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="confirm_password">Confirm password</label>
+                        <input id="confirm_password" type="password"
+                               name="confirm_password" autocomplete="new-password"
+                               required>
+                    </div>
+                </div>
+
+                <button class="submit-button" type="submit">Create account</button>
+            </form>
+
+            <p class="login-prompt">
+                Already have an account?
+                <a href="{% url 'login' %}">Log in</a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>

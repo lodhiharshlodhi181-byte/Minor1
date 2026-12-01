@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f8fc">
+    <title>TravelMate - Find your next escape</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #17213a;
+            --muted: #64708a;
+            --purple: #6d28d9;
+            --purple-dark: #5120b2;
+            --lavender: #efe8ff;
+            --surface: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            margin: 0;
+            background: #f7f8fc;
+            color: var(--ink);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+                BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .site-header {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            width: min(1180px, calc(100% - 64px));
+            height: 82px;
+            margin: 0 auto;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--purple);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.7px;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--lavender);
+            font-size: 20px;
+        }
+
+        .header-links {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-link {
+            padding: 11px 16px;
+            border-radius: 10px;
+            color: #46516b;
+            font-size: 14px;
+            font-weight: 650;
+            text-decoration: none;
+            transition: background-color 0.2s ease, color 0.2s ease,
+                transform 0.2s ease;
+        }
+
+        .header-link:hover {
+            background: #eee9fb;
+            color: var(--purple);
+        }
+
+        .header-link.primary {
+            padding-inline: 19px;
+            background: var(--purple);
+            color: #fff;
+        }
+
+        .header-link.primary:hover,
+        .button-primary:hover {
+            transform: translateY(-2px);
+            background: var(--purple-dark);
+        }
+
+        .hero {
+            position: relative;
+            display: grid;
+            width: min(1180px, calc(100% - 64px));
+            min-height: 530px;
+            margin: 8px auto 0;
+            overflow: hidden;
+            grid-template-columns: 1.03fr 0.97fr;
+            align-items: center;
+            border: 1px solid #eeeaf6;
+            border-radius: 30px;
+            background:
+                radial-gradient(ellipse at 85% 12%, #e8dcff 0, transparent 35%),
+                linear-gradient(120deg, #fff 4%, #fbfaff 55%, #f5efff 100%);
+            box-shadow: 0 24px 70px #31235b0c;
+        }
+
+        .hero-copy {
+            position: relative;
+            z-index: 1;
+            padding: 68px 0 68px 72px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 22px;
+            padding: 8px 12px;
+            border: 1px solid #e8ddff;
+            border-radius: 999px;
+            background: #fff;
+            color: var(--purple);
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow span {
+            font-size: 15px;
+            letter-spacing: 0;
+        }
+
+        h1 {
+            max-width: 560px;
+            margin: 0;
+            font-size: clamp(42px, 5.3vw, 68px);
+            font-weight: 800;
+            letter-spacing: -0.065em;
+            line-height: 1.04;
+        }
+
+        h1 em {
+            color: var(--purple);
+            font-style: normal;
+        }
+
+        .hero-description {
+            max-width: 450px;
+            margin: 21px 0 29px;
+            color: var(--muted);
+            font-size: 17px;
+            line-height: 1.75;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .button {
+            display: inline-flex;
+            min-height: 50px;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 0 20px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background-color 0.2s ease, border-color 0.2s ease,
+                color 0.2s ease, transform 0.2s ease;
+        }
+
+        .button-primary {
+            background: var(--purple);
+            box-shadow: 0 9px 20px #6d28d92b;
+            color: #fff;
+        }
+
+        .button-secondary {
+            border-color: #e2d9f3;
+            background: #fff;
+            color: #3e4860;
+        }
+
+        .button-secondary:hover {
+            border-color: #cbb8f2;
+            background: #faf8ff;
+            color: var(--purple);
+        }
+
+        .hero-art {
+            position: relative;
+            display: grid;
+            min-height: 450px;
+            place-items: center;
+        }
+
+        .art-orbit {
+            position: absolute;
+            width: min(390px, 78%);
+            aspect-ratio: 1;
+            border: 1px solid #dcd0f2;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #f8f3ff, #e9e1fa);
+            box-shadow: inset 0 0 0 24px #ffffff38;
+        }
+
+        .art-orbit::before,
+        .art-orbit::after {
+            position: absolute;
+            border-radius: 50%;
+            content: "";
+        }
+
+        .art-orbit::before {
+            inset: 12%;
+            border: 1px dashed #cbb9ec;
+        }
+
+        .art-orbit::after {
+            top: 10%;
+            right: 12%;
+            width: 11px;
+            height: 11px;
+            background: #a78bfa;
+            box-shadow: -258px 184px 0 #f4a261, -33px 278px 0 #6ec5bd;
+        }
+
+        .destination-tile {
+            position: absolute;
+            display: flex;
+            overflow: hidden;
+            flex-direction: column;
+            justify-content: flex-end;
+            border: 4px solid #fff;
+            border-radius: 22px;
+            box-shadow: 0 20px 38px #25174721;
+            transition: transform 0.3s ease;
+        }
+
+        .destination-tile:hover {
+            transform: translateY(-5px) rotate(0deg);
+        }
+
+        .destination-tile .tile-icon {
+            position: absolute;
+            top: 21px;
+            right: 19px;
+            font-size: 27px;
+            filter: drop-shadow(0 3px 4px #17213a30);
+        }
+
+        .destination-tile .tile-copy {
+            position: relative;
+            z-index: 1;
+            padding: 0 17px 17px;
+            color: #fff;
+        }
+
+        .destination-tile strong {
+            display: block;
+            font-size: 18px;
+            letter-spacing: -0.02em;
+        }
+
+        .destination-tile small {
+            display: block;
+            margin-top: 4px;
+            color: #ffffffd9;
+            font-size: 12px;
+        }
+
+        .tile-jaipur {
+            z-index: 2;
+            width: 190px;
+            height: 255px;
+            transform: rotate(-8deg) translate(-84px, -10px);
+            background:
+                linear-gradient(0deg, #512726d9, transparent 56%),
+                radial-gradient(ellipse at 48% 49%, #ffd294 0 7%, transparent 7.5%),
+                linear-gradient(155deg, #f7c98e 0 28%, #de8667 28% 53%, #ac5360 53% 71%, #713b63 71%);
+        }
+
+        .tile-mountains {
+            z-index: 1;
+            width: 175px;
+            height: 220px;
+            transform: rotate(9deg) translate(75px, 20px);
+            background:
+                linear-gradient(0deg, #182f4bdb, transparent 59%),
+                radial-gradient(ellipse at 72% 21%, #fff8da 0 7%, transparent 7.5%),
+                linear-gradient(145deg, transparent 0 30%, #f3f0e5 30% 43%, #8199a1 43% 54%, #4f7181 54% 67%, #264d69 67%);
+        }
+
+        .travel-note {
+            position: absolute;
+            z-index: 3;
+            top: 36px;
+            right: 3%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            border: 1px solid #eee8f8;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 12px 30px #25174712;
+            color: #414b63;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .travel-note span {
+            display: grid;
+            width: 32px;
+            height: 32px;
+            place-items: center;
+            border-radius: 10px;
+            background: #f1eaff;
+            font-size: 18px;
+        }
+
+        .features {
+            width: min(1180px, calc(100% - 64px));
+            margin: 62px auto 72px;
+        }
+
+        .features-heading {
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        .features-heading h2 {
+            margin: 0 0 8px;
+            font-size: 27px;
+            letter-spacing: -0.04em;
+        }
+
+        .features-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .feature-card {
+            min-height: 150px;
+            padding: 22px;
+            border: 1px solid #ececf3;
+            border-radius: 17px;
+            background: var(--surface);
+            box-shadow: 0 8px 25px #202d4d06;
+        }
+
+        .feature-icon {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            margin-bottom: 14px;
+            place-items: center;
+            border-radius: 12px;
+            background: #f1eaff;
+            font-size: 20px;
+        }
+
+        .feature-card h3 {
+            margin: 0 0 7px;
+            font-size: 16px;
+        }
+
+        .feature-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .site-footer {
+            padding: 21px 24px;
+            border-top: 1px solid #e9eaf1;
+            color: #778198;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        a:focus-visible {
+            outline: 3px solid #a78bfa;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 850px) {
+            .hero {
+                min-height: 470px;
+                grid-template-columns: 1.1fr 0.9fr;
+            }
+
+            .hero-copy {
+                padding-left: 42px;
+            }
+
+            .tile-jaipur {
+                transform: rotate(-8deg) translate(-52px, -5px) scale(0.9);
+            }
+
+            .tile-mountains {
+                transform: rotate(9deg) translate(50px, 20px) scale(0.9);
+            }
+
+            .travel-note {
+                right: 1%;
+                transform: scale(0.92);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .site-header,
+            .hero,
+            .features {
+                width: min(100% - 32px, 520px);
+            }
+
+            .site-header {
+                height: 70px;
+            }
+
+            .brand {
+                font-size: 19px;
+            }
+
+            .header-links {
+                gap: 2px;
+            }
+
+            .header-link {
+                padding: 9px 11px;
+                font-size: 13px;
+            }
+
+            .header-link.primary {
+                padding-inline: 13px;
+            }
+
+            .hero {
+                margin-top: 4px;
+                grid-template-columns: 1fr;
+                border-radius: 23px;
+            }
+
+            .hero-copy {
+                padding: 42px 25px 0;
+            }
+
+            .eyebrow {
+                margin-bottom: 17px;
+                font-size: 10px;
+            }
+
+            h1 {
+                max-width: 470px;
+                font-size: clamp(42px, 11vw, 58px);
+            }
+
+            .hero-description {
+                margin: 15px 0 22px;
+                font-size: 15px;
+            }
+
+            .button {
+                min-height: 46px;
+                padding-inline: 15px;
+                font-size: 13px;
+            }
+
+            .hero-art {
+                min-height: 335px;
+                margin-top: 4px;
+            }
+
+            .art-orbit {
+                width: min(290px, 70%);
+            }
+
+            .tile-jaipur {
+                width: 160px;
+                height: 210px;
+                transform: rotate(-8deg) translate(-62px, -2px);
+            }
+
+            .tile-mountains {
+                width: 145px;
+                height: 185px;
+                transform: rotate(9deg) translate(55px, 15px);
+            }
+
+            .travel-note {
+                top: 4px;
+                right: 8%;
+            }
+
+            .features {
+                margin: 43px auto 48px;
+            }
+
+            .features-heading h2 {
+                font-size: 23px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-card {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 390px) {
+            .brand {
+                gap: 7px;
+                font-size: 17px;
+            }
+
+            .brand-mark {
+                width: 33px;
+                height: 33px;
+            }
+
+            .header-link {
+                padding-inline: 8px;
+                font-size: 12px;
+            }
+
+            .header-link.primary {
+                padding-inline: 10px;
+            }
+
+            .hero-copy {
+                padding-inline: 20px;
+            }
+        }
+    </style>
+    {% include "app_theme.html" %}
+</head>
+
+<body class="tm-public-page">
+    <header class="site-header">
+        <a class="brand" href="{% url 'landing' %}">
+            <span class="brand-mark" aria-hidden="true">✈</span>
+            <span>TravelMate</span>
+        </a>
+        <nav class="header-links" aria-label="Account navigation">
+            <a class="header-link" href="{% url 'login' %}">Log in</a>
+            <a class="header-link primary" href="{% url 'signup' %}">Get started</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero" aria-labelledby="heroTitle">
+            <div class="hero-copy">
+                <div class="eyebrow"><span aria-hidden="true">✦</span> Your next great escape starts here</div>
+                <h1 id="heroTitle">See more.<br>Worry <em>less.</em></h1>
+                <p class="hero-description">
+                    Find places worth visiting, build a day-by-day itinerary,
+                    and keep your trip details together in one place.
+                </p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="{% url 'explore' %}">
+                        Explore destinations <span aria-hidden="true">→</span>
+                    </a>
+                    <a class="button button-secondary" href="{% url 'signup' %}">
+                        Plan your trip
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-art" aria-label="Illustrated travel destinations">
+                <div class="art-orbit" aria-hidden="true"></div>
+                <article class="destination-tile tile-jaipur">
+                    <span class="tile-icon" aria-hidden="true">☀️</span>
+                    <div class="tile-copy">
+                        <strong>Bhopal · Orchha</strong>
+                        <small>City charm, timeless history</small>
+                    </div>
+                </article>
+                <article class="destination-tile tile-mountains">
+                    <span class="tile-icon" aria-hidden="true">🏔️</span>
+                    <div class="tile-copy">
+                        <strong>Into the hills</strong>
+                        <small>Take the scenic route</small>
+                    </div>
+                </article>
+                <div class="travel-note">
+                    <span aria-hidden="true">🧭</span>
+                    <div>One trip, all planned<br><strong>Your way</strong></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="features" aria-labelledby="featuresTitle">
+            <div class="features-heading">
+                <h2 id="featuresTitle">A better way to plan your getaway</h2>
+                <p>From the first idea to your day-by-day plan, get the essentials in one place.</p>
+            </div>
+            <div class="feature-grid">
+                <article class="feature-card">
+                    <div class="feature-icon" aria-hidden="true">⌕</div>
+                    <h3>Find places to go</h3>
+                    <p>Explore destinations and discover places by category and popularity.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon" aria-hidden="true">▤</div>
+                    <h3>Plan each day</h3>
+                    <p>Organize your selected places into a clear, day-wise itinerary.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon" aria-hidden="true">↻</div>
+                    <h3>Stay flexible</h3>
+                    <p>Adjust your plans when your budget, schedule, or travel details change.</p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        TravelMate · Make room for the journey.
+    </footer>
+</body>
+</html>

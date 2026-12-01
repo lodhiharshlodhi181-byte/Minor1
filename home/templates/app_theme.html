@@ -1,0 +1,368 @@
+<style>
+    :root {
+        color-scheme: light;
+        --tm-ink: #102143;
+        --tm-muted: #60728f;
+        --tm-blue: #2874ff;
+        --tm-blue-dark: #155fe0;
+        --tm-cyan: #10bfe9;
+        --tm-sky: #eaf2ff;
+        --tm-border: rgba(165, 190, 228, 0.42);
+        --tm-glass: rgba(255, 255, 255, 0.78);
+        --tm-shadow: 0 16px 42px rgba(37, 76, 136, 0.10);
+    }
+
+    body.tm-app-page,
+    body.tm-public-page,
+    body.tm-auth-page {
+        color: var(--tm-ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+            BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 20px;
+        line-height: 1.65;
+        background-color: #edf4ff;
+        background-image:
+            linear-gradient(rgba(63, 107, 177, 0.045) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(63, 107, 177, 0.045) 1px, transparent 1px),
+            radial-gradient(ellipse at 2% 94%, rgba(71, 204, 255, 0.22), transparent 38%),
+            linear-gradient(135deg, #f3f6ff 0%, #e9f1ff 100%);
+        background-size: 28px 28px, 28px 28px, auto, auto;
+        background-attachment: fixed;
+        color: var(--tm-ink);
+    }
+
+    body.tm-app-page h1,
+    body.tm-app-page h2,
+    body.tm-app-page h3,
+    body.tm-public-page h1,
+    body.tm-public-page h2,
+    body.tm-public-page h3,
+    body.tm-auth-page h1,
+    body.tm-auth-page h2,
+    body.tm-auth-page h3 {
+        color: var(--tm-ink);
+        letter-spacing: -0.035em;
+    }
+
+    body.tm-app-page p,
+    body.tm-public-page p,
+    body.tm-auth-page p {
+        color: var(--tm-muted);
+        font-size: 20px;
+        line-height: 1.7;
+    }
+
+    body.tm-app-page input:not([type="checkbox"]):not([type="radio"]),
+    body.tm-app-page select,
+    body.tm-app-page textarea,
+    body.tm-auth-page input:not([type="checkbox"]):not([type="radio"]),
+    body.tm-auth-page select,
+    body.tm-auth-page textarea {
+        border: 1px solid rgba(164, 185, 218, 0.58);
+        border-radius: 12px;
+        background-color: rgba(255, 255, 255, 0.94);
+        color: var(--tm-ink);
+        font: inherit;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease,
+            background-color 0.2s ease;
+    }
+
+    body.tm-app-page label,
+    body.tm-auth-page label {
+        font-size: 18px;
+    }
+
+    body.tm-app-page input:not([type="checkbox"]):not([type="radio"]),
+    body.tm-app-page select,
+    body.tm-app-page textarea,
+    body.tm-auth-page input:not([type="checkbox"]):not([type="radio"]),
+    body.tm-auth-page select,
+    body.tm-auth-page textarea {
+        font-size: 18px;
+    }
+
+    body.tm-app-page button,
+    body.tm-app-page .btn,
+    body.tm-app-page .primary,
+    body.tm-app-page .btn-next,
+    body.tm-app-page .profile-logout,
+    body.tm-public-page .button,
+    body.tm-public-page .button-primary,
+    body.tm-auth-page button,
+    body.tm-auth-page .submit-button {
+        font-size: 18px;
+    }
+
+    body.tm-app-page .page-title {
+        font-size: 36px;
+    }
+
+    body.tm-app-page .step-title {
+        font-size: 30px;
+    }
+
+    body.tm-app-page h1 {
+        font-size: clamp(36px, 3.2vw, 44px);
+    }
+
+    body.tm-app-page h2,
+    body.tm-auth-page h2 {
+        font-size: 30px;
+    }
+
+    body.tm-app-page h3,
+    body.tm-auth-page h3 {
+        font-size: 23px;
+    }
+
+    body.tm-auth-page h1 {
+        font-size: 38px;
+    }
+
+    body.tm-app-page .eyebrow,
+    body.tm-public-page .eyebrow {
+        font-size: 16px;
+    }
+
+    body.tm-app-page .availability-badge,
+    body.tm-app-page .hotel-offer-button,
+    body.tm-app-page .train-booking-link {
+        font-size: 17px;
+    }
+
+    body.tm-public-page .header-link {
+        font-size: 16px;
+    }
+
+    body.tm-public-page .feature-card h3 {
+        font-size: 22px;
+    }
+
+    body.tm-app-page input:not([type="checkbox"]):not([type="radio"]):focus,
+    body.tm-app-page select:focus,
+    body.tm-app-page textarea:focus,
+    body.tm-auth-page input:not([type="checkbox"]):not([type="radio"]):focus,
+    body.tm-auth-page select:focus,
+    body.tm-auth-page textarea:focus {
+        border-color: var(--tm-blue);
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(40, 116, 255, 0.12);
+        background-color: #fff;
+    }
+
+    body.tm-app-page button,
+    body.tm-app-page .btn,
+    body.tm-app-page .primary,
+    body.tm-app-page .btn-next,
+    body.tm-app-page .profile-logout,
+    body.tm-public-page .button-primary,
+    body.tm-auth-page button,
+    body.tm-auth-page .submit-button {
+        border: 0;
+        border-radius: 999px;
+        background: linear-gradient(105deg, var(--tm-blue), var(--tm-cyan));
+        box-shadow: 0 8px 20px rgba(40, 116, 255, 0.20);
+        color: #fff;
+        font-weight: 700;
+        transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    body.tm-app-page button:hover:not(:disabled),
+    body.tm-app-page .btn:hover,
+    body.tm-app-page .primary:hover,
+    body.tm-app-page .btn-next:hover:not(:disabled),
+    body.tm-app-page .profile-logout:hover,
+    body.tm-public-page .button-primary:hover,
+    body.tm-auth-page button:hover:not(:disabled),
+    body.tm-auth-page .submit-button:hover {
+        filter: brightness(0.97);
+        transform: translateY(-1px);
+        box-shadow: 0 10px 24px rgba(40, 116, 255, 0.25);
+    }
+
+    body.tm-app-page button:disabled,
+    body.tm-auth-page button:disabled {
+        opacity: 0.62;
+        cursor: wait;
+    }
+
+    body.tm-app-page .step,
+    body.tm-app-page .form-card,
+    body.tm-app-page .what-if,
+    body.tm-app-page .card,
+    body.tm-app-page .profile-card,
+    body.tm-app-page .saved-itinerary,
+    body.tm-app-page .place-card,
+    body.tm-app-page .result-card,
+    body.tm-app-page .search-card,
+    body.tm-app-page .train-card,
+    body.tm-app-page .flight-card,
+    body.tm-public-page .hero,
+    body.tm-public-page .feature-card,
+    body.tm-auth-page .auth-layout,
+    body.tm-auth-page .signup-card {
+        border: 1px solid var(--tm-border);
+        border-radius: 22px;
+        background-color: var(--tm-glass);
+        box-shadow: var(--tm-shadow);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+    }
+
+    body.tm-app-page .welcome {
+        border: 1px solid var(--tm-border);
+        background: linear-gradient(120deg, rgba(255,255,255,.92), rgba(226,241,255,.88));
+        color: var(--tm-ink);
+        box-shadow: var(--tm-shadow);
+    }
+
+    body.tm-app-page .welcome h1,
+    body.tm-app-page .welcome p {
+        color: var(--tm-ink);
+    }
+
+    body.tm-app-page .what-if-result,
+    body.tm-app-page .total-cost {
+        border-color: rgba(119, 170, 239, 0.34);
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(255,255,255,.88), rgba(225,243,255,.82));
+        color: var(--tm-ink);
+    }
+
+    body.tm-app-page .progress-bar {
+        background: rgba(136, 165, 211, 0.25);
+    }
+
+    body.tm-app-page .progress-bar.active {
+        background: linear-gradient(90deg, var(--tm-blue), var(--tm-cyan));
+    }
+
+    body.tm-app-page .eyebrow,
+    body.tm-public-page .eyebrow {
+        color: var(--tm-blue);
+    }
+
+    body.tm-app-page .amount,
+    body.tm-app-page .score {
+        color: var(--tm-blue-dark);
+    }
+
+    body.tm-public-page .site-header {
+        width: min(1000px, calc(100% - 48px));
+        height: 66px;
+        margin: 20px auto 28px;
+        padding: 8px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.78);
+        box-shadow: 0 10px 32px rgba(37, 76, 136, 0.09);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+    }
+
+    body.tm-public-page .brand {
+        color: var(--tm-ink);
+    }
+
+    body.tm-public-page .brand-mark {
+        border-radius: 13px;
+        background: #092044;
+        color: white;
+    }
+
+    body.tm-public-page .header-link {
+        border-radius: 999px;
+        color: #526785;
+    }
+
+    body.tm-public-page .header-link:hover {
+        background: rgba(40, 116, 255, 0.09);
+        color: var(--tm-blue-dark);
+    }
+
+    body.tm-public-page .header-link.primary {
+        background: linear-gradient(105deg, var(--tm-blue), var(--tm-cyan));
+        box-shadow: 0 6px 16px rgba(40, 116, 255, 0.18);
+        color: #fff;
+    }
+
+    body.tm-public-page .hero {
+        border-color: rgba(255, 255, 255, 0.9);
+        background:
+            linear-gradient(115deg, rgba(255,255,255,.90), rgba(244,249,255,.70)),
+            radial-gradient(ellipse at 85% 12%, rgba(88, 174, 255, .17), transparent 38%);
+    }
+
+    body.tm-public-page .hero h1 em {
+        color: var(--tm-blue);
+    }
+
+    body.tm-public-page .eyebrow {
+        border-color: rgba(111, 165, 239, 0.24);
+        background: rgba(255,255,255,.88);
+    }
+
+    body.tm-public-page .art-orbit {
+        border-color: rgba(74, 138, 220, 0.25);
+        background: linear-gradient(145deg, #f5f9ff, #dcecff);
+    }
+
+    body.tm-public-page .feature-card {
+        background: rgba(255,255,255,.84);
+    }
+
+    body.tm-public-page .feature-icon {
+        background: #e7f2ff;
+        color: var(--tm-blue);
+    }
+
+    body.tm-auth-page .signup-card {
+        border-radius: 24px;
+    }
+
+    body.tm-auth-page .signup-heading h1,
+    body.tm-auth-page .auth-content h1 {
+        color: var(--tm-ink);
+    }
+
+    body.tm-auth-page .auth-aside {
+        background:
+            radial-gradient(ellipse at 80% 10%, rgba(28, 198, 234, .72), transparent 34%),
+            linear-gradient(145deg, #102143 4%, #155fe0 60%, #23aee6 100%);
+    }
+
+    body.tm-auth-page .auth-aside h2,
+    body.tm-auth-page .auth-aside p {
+        color: #fff;
+    }
+
+    body.tm-app-page a:focus-visible,
+    body.tm-app-page button:focus-visible,
+    body.tm-public-page a:focus-visible,
+    body.tm-public-page button:focus-visible,
+    body.tm-auth-page a:focus-visible,
+    body.tm-auth-page button:focus-visible {
+        outline: 3px solid rgba(40, 116, 255, 0.46);
+        outline-offset: 3px;
+    }
+
+    @media (max-width: 720px) {
+        body.tm-public-page .site-header {
+            width: calc(100% - 24px);
+            height: auto;
+            min-height: 60px;
+            margin: 12px auto 20px;
+            padding: 8px 10px;
+            border-radius: 20px;
+        }
+
+        body.tm-public-page .header-links {
+            gap: 2px;
+        }
+
+        body.tm-public-page .header-link {
+            padding: 8px 10px;
+            font-size: 15px;
+        }
+    }
+</style>

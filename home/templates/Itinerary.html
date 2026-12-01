@@ -1,0 +1,2819 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="csrf-token" content="{{ csrf_token }}">
+<title>TravelMate - Bookings</title>
+{% include "sidebar_styles.html" %}
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f6fb;
+    color: #172b4d;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 38px 0;
+    padding: 0 10px;
+}
+
+.page-title {
+    font-size: 30px;
+    margin-bottom: 9px;
+}
+
+.subtitle {
+    color: #64748b;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.progress {
+    display: flex;
+    gap: 8px;
+    margin: 22px 0 30px;
+}
+
+.progress-bar {
+    height: 6px;
+    flex: 1;
+    border-radius: 10px;
+    background: #ddd6fe;
+}
+
+.progress-bar.active {
+    background: #7c3aed;
+}
+
+.form-card {
+    background: white;
+    padding: 32px 30px 30px;
+    border-radius: 17px;
+    box-shadow: 0 8px 30px rgba(30, 41, 59, 0.04);
+}
+
+.step {
+    display: none;
+}
+
+.step.active {
+    display: block;
+}
+
+.transport-step.train-selected {
+    margin: -22px;
+    padding: 22px;
+    border-radius: 14px;
+    background-image:
+        linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.9) 0%,
+            rgba(255, 255, 255, 0.76) 44%,
+            rgba(255, 255, 255, 0.56) 100%
+        ),
+        url("{% static 'home/images/locomotive-bg.png' %}");
+    background-position: center, center right;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+.step-title {
+    font-size: 23px;
+    color: #172b4d;
+    margin-bottom: 6px;
+}
+
+.step-subtitle {
+    font-size: 16px;
+    color: #64748b;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 21px 20px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.field.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #172b4d;
+    margin-bottom: 9px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #172b4d;
+    background: #ffffff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input, select {
+    min-height: 43px;
+}
+
+textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.10);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    width: auto;
+    min-height: auto;
+    accent-color: #7c3aed;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.choice-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #dbe1ed;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: normal;
+    cursor: pointer;
+    margin: 0;
+}
+
+.choice:has(input:checked) {
+    background: #f5f0ff;
+    border-color: #8b5cf6;
+}
+
+.section-divider {
+    border: 0;
+    border-top: 1px solid #e8eaf0;
+    margin: 20px 0;
+}
+
+.navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+button {
+    border: none;
+    border-radius: 9px;
+    padding: 13px 21px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s;
+}
+
+.btn-next {
+    background: #7c3aed;
+    color: white;
+    margin-left: auto;
+}
+
+.btn-next:hover {
+    background: #6d28d9;
+}
+
+.btn-back {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.btn-back:hover {
+    background: #ddd6fe;
+}
+
+.btn-back:disabled {
+    visibility: hidden;
+}
+
+.btn-generate {
+    background: #15803d;
+    color: white;
+}
+
+.btn-generate:hover {
+    background: #166534;
+}
+
+.error {
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.result-card {
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-bottom: 14px;
+}
+
+.hotel-result-card {
+    border: 2px solid #7c3aed;
+}
+
+.result-card h3 {
+    color: #6d28d9;
+    margin-bottom: 12px;
+    font-size: 17px;
+}
+
+.result-card p {
+    font-size: 14px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.result-card strong {
+    color: #172b4d;
+}
+
+.hotel-offers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.hotel-offer-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 2px solid var(--provider-color, #7c3aed);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--provider-color, #6d28d9);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.hotel-offer-button:hover {
+    filter: brightness(0.96);
+}
+
+.hotel-offer-logo,
+.hotel-offer-logo-fallback {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    border-radius: 4px;
+}
+
+.hotel-offer-logo {
+    object-fit: contain;
+    background: #ffffff;
+}
+
+.hotel-offer-logo-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    color: var(--provider-color, #6d28d9);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.flight-results {
+    display: grid;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.train-results {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.train-result-group {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+}
+
+.train-result-heading {
+    color: #475569;
+    font-size: 17px;
+}
+
+.flight-card,
+.train-card {
+    padding: 16px;
+    border: 1px solid #ddd6fe;
+    border-radius: 12px;
+    background: #faf8ff;
+}
+
+.flight-card h4,
+.train-card h4 {
+    margin-bottom: 8px;
+    color: #5b21b6;
+}
+
+.flight-card p,
+.train-card p {
+    margin-top: 5px;
+    color: #344054;
+    line-height: 1.6;
+}
+
+.train-ticket-estimate {
+    margin-top: 14px !important;
+    padding: 11px 13px;
+    border-left: 4px solid #16a34a;
+    border-radius: 6px;
+    background: #f0fdf4;
+    color: #166534 !important;
+    font-weight: 600;
+}
+
+.train-booking-link {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 12px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    background: #166534;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.train-booking-link:hover,
+.train-booking-link:focus-visible {
+    background: #14532d;
+    outline: 2px solid rgba(22, 101, 52, 0.25);
+    outline-offset: 2px;
+}
+
+.return-train-options {
+    display: grid;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #e8eaf0;
+}
+
+.return-train-options h3 {
+    color: #172b4d;
+    font-size: 18px;
+}
+
+.return-journey-toggle {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+}
+
+.return-journey-toggle input {
+    width: auto;
+    min-height: auto;
+    margin: 0;
+}
+
+.train-card .train-stations strong {
+    color: #172b4d;
+}
+
+.availability-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.availability-badge {
+    display: inline-flex;
+    padding: 5px 10px;
+    border: 1px solid #f59e0b;
+    border-radius: 999px;
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.availability-available {
+    color: #166534;
+    border-color: #86efac;
+}
+
+.availability-rlwl {
+    color: #c2410c;
+    border-color: #fdba74;
+}
+
+.availability-rac {
+    color: #c2410c;
+    border-color: #fdba74;
+}
+
+.availability-waitlist,
+.availability-unavailable {
+    color: #b91c1c;
+    border-color: #fca5a5;
+}
+
+.availability-unknown {
+    color: #c2410c;
+    border-color: #fdba74;
+}
+
+.total-cost {
+    background: #f5f0ff;
+    border: 1px solid #ddd6fe;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 18px;
+}
+
+.total-cost h3 {
+    color: #6d28d9;
+    margin-bottom: 8px;
+}
+
+.total-cost .amount {
+    font-size: 27px;
+    font-weight: bold;
+    color: #172b4d;
+}
+
+@media (max-width: 650px) {
+    .container {
+        margin: 25px 0;
+        padding: 0 14px;
+    }
+
+    .page-title {
+        font-size: 25px;
+    }
+
+    .form-card {
+        padding: 24px 18px;
+    }
+
+    .transport-step.train-selected {
+        margin: -12px;
+        padding: 12px;
+        background-position: center, 65% center;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .field.full {
+        grid-column: auto;
+    }
+
+    .step-title {
+        font-size: 21px;
+    }
+
+    .choice-list {
+        flex-direction: column;
+    }
+
+    .navigation button {
+        padding: 12px 14px;
+    }
+}
+</style>
+{% include "app_theme.html" %}
+</head>
+
+<body class="with-navbar-layout tm-app-page">
+{% include "sidebar.html" %}
+
+<main class="container">
+
+    <h1 class="page-title">Bookings</h1>
+    <p class="subtitle">
+        Get hotel and transport recommendations and review your trip budget.
+    </p>
+
+    <div class="progress">
+        <div class="progress-bar active"></div>
+        <div class="progress-bar"></div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <div class="form-card">
+
+        <!-- HOTEL RECOMMENDATION -->
+        <section class="step active" id="hotelStep">
+            <h2 class="step-title">🏨 Hotel Recommendation</h2>
+            <p class="step-subtitle">
+                Enter a destination to see its top 10 hotels and up to three
+                lowest-priced booking offers for each.
+            </p>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="destination">Destination / City</label>
+                    <input id="destination" type="text"
+                           placeholder="e.g. Bhopal" required>
+                </div>
+
+                <div class="field">
+                    <label for="hotelBudget">Hotel budget per night (₹)</label>
+                    <input id="hotelBudget" type="number"
+                           min="1" placeholder="e.g. 1500" required>
+                </div>
+
+            </div>
+            <button type="button" class="btn-next" id="searchHotelsBtn">
+                Search Hotels
+            </button>
+            <p id="hotelSearchStatus" role="status" aria-live="polite"></p>
+            <div id="hotelSearchResults" aria-live="polite"></div>
+        </section>
+
+        <!-- TRANSPORT SUGGESTION -->
+        <section class="step transport-step" id="transportStep">
+            <h2 class="step-title">🚌 Transport Suggestion</h2>
+            <p class="step-subtitle">
+                
+            </p>
+
+            <div class="form-grid">
+                <div class="field full">
+                    <label for="transport">Preferred transport</label>
+                    <select id="transport">
+                        <option value="">Choose transport</option>
+                        <option value="Bus">Bus</option>
+                        <option value="Train">Train</option>
+                        <option value="Cab">Cab / Taxi</option>
+                        <option value="Flight">Flight</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="startingCity">Starting city</label>
+                    <input id="startingCity" type="text"
+                           placeholder="e.g. Bhopal" maxlength="120" required>
+                </div>
+
+                <div class="field">
+                    <label for="destinationCity">Destination city</label>
+                    <input id="destinationCity" type="text"
+                           placeholder="e.g. Indore" maxlength="120" required>
+                </div>
+
+                <div class="field">
+                    <label for="travellers">Number of travellers</label>
+                    <input id="travellers" type="number" min="1"
+                           step="1" value="1" required>
+                </div>
+
+                <div class="field full" id="trainClassField" hidden>
+                    <label for="trainClass">Train class</label>
+                    <select id="trainClass">
+                        <option value="0.8" data-class-code="SL">Sleeper (SL)</option>
+                        <option value="1.5" data-class-code="3A">AC 3 Tier (3A)</option>
+                        <option value="2.2" data-class-code="2A">AC 2 Tier (2A)</option>
+                        <option value="3.5" data-class-code="1A">AC First Class (1A)</option>
+                    </select>
+                </div>
+
+                <div class="field full" id="trainDateField" hidden>
+                    <label for="trainDate">Train journey date</label>
+                    <input id="trainDate" type="date">
+                </div>
+
+                <div class="field full" id="busTypeField" hidden>
+                    <label for="busType">Bus type</label>
+                    <select id="busType">
+                        <option value="1.2">Non-AC — ₹1.20/km/person</option>
+                        <option value="2">AC — ₹2.00/km/person</option>
+                    </select>
+                </div>
+
+                <div class="field full">
+                    <label for="actualTransportCost">
+                        Actual booked route transport total (₹, optional)
+                    </label>
+                    <input id="actualTransportCost" type="number" min="0"
+                           step="1" placeholder="Enter the final amount after booking">
+                    <p class="step-subtitle">
+                        Enter the total paid for all travellers and route legs.
+                        The estimate is used until then.
+                    </p>
+                </div>
+
+            </div>
+            <section id="trainSearchPanel" class="field full" hidden
+                     aria-labelledby="trainSearchTitle">
+                <h3 id="trainSearchTitle">🚆 Going trains</h3>
+                <button type="button" class="btn-next" id="searchTrainsBtn">
+                    Search going trains
+                </button>
+                <p id="trainSearchStatus" role="status" aria-live="polite"></p>
+                <div id="trainSearchResults" class="train-results" aria-live="polite"></div>
+                <section class="return-train-options" aria-labelledby="returnTrainTitle">
+                    <h3 id="returnTrainTitle">Return trains</h3>
+                    <label class="return-journey-toggle" for="includeReturnJourney">
+                        <input id="includeReturnJourney" type="checkbox">
+                        Search return trains
+                    </label>
+                    <div class="field full" id="returnTrainDateField" hidden>
+                        <label for="returnTrainDate">Return journey date</label>
+                        <input id="returnTrainDate" type="date">
+                        <button type="button" class="btn-next" id="searchReturnTrainsBtn">
+                            Search return trains
+                        </button>
+                        <p id="returnTrainSearchStatus" role="status" aria-live="polite"></p>
+                        <div id="returnTrainSearchResults" class="train-results" aria-live="polite"></div>
+                    </div>
+                </section>
+            </section>
+            <section id="flightSearchPanel" class="field full" hidden
+                     aria-labelledby="flightSearchTitle">
+                <h3 id="flightSearchTitle">✈️ Flight Agent results</h3>
+                <p class="step-subtitle">
+                    Route-specific live flight status. This is not a future ticket
+                    schedule or a confirmed booking. Common cities are mapped
+                    automatically; for other cities, enter a 3-letter airport
+                    code if provider city lookup is unavailable.
+                </p>
+                <p id="flightSearchStatus" role="status" aria-live="polite"></p>
+                <div id="flightSearchResults" class="flight-results"></div>
+            </section>
+            <div id="distanceResult" class="total-cost" hidden></div>
+            <div id="fareEstimates" aria-live="polite"></div>
+            <p id="routeStatus" class="visually-hidden" role="status" aria-live="polite"></p>
+            <p class="step-subtitle" style="font-size:18px">
+                Map data © <a href="https://www.openstreetmap.org/copyright"
+                              target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.
+                Public geocoding and routing services may be rate-limited.
+            </p>
+        </section>
+
+        <!-- STEP 3: BUDGET SUMMARY -->
+        <section class="step">
+            <h2 class="step-title">💰 Budget Summary</h2>
+            <p class="step-subtitle">
+                Review the estimated costs saved with your trip.
+            </p>
+
+            <div id="budgetPreview" class="total-cost">
+                <h3>Estimated Budget</h3>
+                <p>Review your trip cost estimate below.</p>
+            </div>
+        </section>
+
+        <!-- GENERATED SUMMARY -->
+        <section class="step">
+            <h2 class="step-title">✅ Your Trip Summary</h2>
+            <p class="step-subtitle">
+                Review your hotel, transport and budget recommendations.
+            </p>
+
+            <div id="finalSummary"></div>
+            <p id="savedItineraryStatus" role="status" aria-live="polite"></p>
+
+            <button type="button" class="btn-next" id="saveItineraryBtn">
+                Save Itinerary
+            </button>
+            <button type="button" class="btn-next"
+                    onclick="window.print()">
+                Print Itinerary 🖨️
+            </button>
+        </section>
+
+        <p id="errorMessage" class="error" role="alert"></p>
+
+        <div class="navigation">
+            <button type="button" class="btn-back"
+                    id="backBtn" onclick="changeStep(-1)">
+                ← Back
+            </button>
+
+            <button type="button" class="btn-next"
+                    id="nextBtn" onclick="changeStep(1)">
+                Next: Hotels →
+            </button>
+        </div>
+
+    </div>
+</main>
+
+{{ saved_plan|json_script:"saved-itinerary-data" }}
+
+<script>
+const transportStep = document.getElementById("transportStep");
+const steps = [
+    transportStep,
+    ...Array.from(document.querySelectorAll(".step")).filter(
+        step => step !== transportStep
+    )
+];
+const bars = document.querySelectorAll(".progress-bar");
+const backBtn = document.getElementById("backBtn");
+const nextBtn = document.getElementById("nextBtn");
+const errorMessage = document.getElementById("errorMessage");
+
+function readTripPlan() {
+    try {
+        const trip = JSON.parse(sessionStorage.getItem("travelmateTripPlan") || "null");
+        return trip && Array.isArray(trip.places) ? trip : null;
+    } catch (error) {
+        console.error("Could not read the trip plan for Bookings.", error);
+        return null;
+    }
+}
+
+const savedPlanFromServer = JSON.parse(
+    document.getElementById("saved-itinerary-data").textContent
+);
+const requestedSavedId = new URLSearchParams(window.location.search).get("saved_id");
+let tripPlan = requestedSavedId ? savedPlanFromServer : (readTripPlan() || savedPlanFromServer);
+const planTripDestination =
+    sessionStorage.getItem("travelmatePlanTripDestination")?.trim() || "";
+const savedTripDestination = requestedSavedId
+    ? (tripPlan?.destination || tripPlan?.destinationCity || "")
+    : "";
+const savedTransportDestination = requestedSavedId
+    ? (tripPlan?.destinationCity || "")
+    : "";
+const bookingDestination =
+    savedTripDestination || planTripDestination ||
+    tripPlan?.destination || tripPlan?.destinationCity || "";
+const bookingDestinationCity =
+    savedTransportDestination || planTripDestination ||
+    tripPlan?.destinationCity || bookingDestination;
+let whatIfPlaces = tripPlan ? [...tripPlan.places] : [];
+let whatIfCandidates = [];
+let lastWhatIfResult = null;
+let currentStep = 0;
+const requestedBookingSection =
+    new URLSearchParams(window.location.search).get("section");
+let routeDistances = null;
+let routeRequestId = 0;
+let flightRequestId = 0;
+let trainRequestId = 0;
+let returnTrainRequestId = 0;
+let displayedTrainJourneys = [];
+let routeDebounceTimer;
+
+const trainDateInput = document.getElementById("trainDate");
+const returnTrainDateInput = document.getElementById("returnTrainDate");
+const localToday = new Date();
+localToday.setMinutes(localToday.getMinutes() - localToday.getTimezoneOffset());
+trainDateInput.min = localToday.toISOString().slice(0, 10);
+returnTrainDateInput.min = trainDateInput.min;
+
+function updateReturnTrainDateMinimum() {
+    returnTrainDateInput.min = trainDateInput.value || trainDateInput.min;
+    if (
+        trainDateInput.value &&
+        returnTrainDateInput.value &&
+        returnTrainDateInput.value < trainDateInput.value
+    ) {
+        returnTrainDateInput.value = "";
+    }
+}
+
+const money = value =>
+    "₹" + Number(value || 0).toLocaleString("en-IN");
+
+const FOOD_COST_PER_PERSON_PER_DAY = {
+    "budget": 500,
+    "budget-friendly": 500,
+    "balanced": 800,
+    "comfort": 1200,
+    "luxury": 1800,
+    "adventure": 1000,
+    "relaxed": 1000,
+    "fastest": 1000
+};
+
+function getTravelStyle() {
+    const savedStyle = String(tripPlan?.travelStyle || "balanced").toLowerCase();
+    const normalizedStyle = savedStyle === "budget-friendly" ? "budget" : savedStyle;
+    return Object.prototype.hasOwnProperty.call(
+        FOOD_COST_PER_PERSON_PER_DAY,
+        normalizedStyle
+    ) ? normalizedStyle : "balanced";
+}
+
+function estimateFoodCost(days, people, travelStyle) {
+    const dailyPerPerson =
+        FOOD_COST_PER_PERSON_PER_DAY[String(travelStyle).toLowerCase()] ||
+        FOOD_COST_PER_PERSON_PER_DAY.balanced;
+
+    return dailyPerPerson * Math.max(1, Number(days) || 1) *
+        Math.max(1, Number(people) || 1);
+}
+
+function escapeAttr(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function getValue(id) {
+    return document.getElementById(id).value.trim();
+}
+
+function validNumber(id, label, min = 0) {
+    const input = document.getElementById(id);
+    const value = input.value.trim();
+
+    if (value === "" || !Number.isFinite(Number(value)) ||
+        Number(value) < min) {
+        errorMessage.textContent =
+            `${label} must be ${min === 0 ? "zero or greater" : "at least " + min}.`;
+        input.focus();
+        return false;
+    }
+
+    return true;
+}
+
+function validateStep() {
+    errorMessage.textContent = "";
+
+    if (currentStep === 0) {
+        if (
+            getValue("actualTransportCost") !== "" &&
+            !validNumber("actualTransportCost", "Actual transport total", 0)
+        ) return false;
+
+        if (!getValue("transport")) {
+            errorMessage.textContent = "Please choose a transport mode.";
+            document.getElementById("transport").focus();
+            return false;
+        }
+
+        if (!getValue("startingCity") || !getValue("destinationCity")) {
+            errorMessage.textContent = "Enter both cities and calculate the distance first.";
+            document.getElementById(
+                getValue("startingCity") ? "destinationCity" : "startingCity"
+            ).focus();
+            return false;
+        }
+
+        if (!routeDistances) {
+            errorMessage.textContent =
+                "Wait for the route distance to finish calculating before continuing.";
+            document.getElementById("startingCity").focus();
+            return false;
+        }
+
+        if (!validNumber("travellers", "Number of travellers", 1)) return false;
+        if (!Number.isInteger(Number(getValue("travellers")))) {
+            errorMessage.textContent = "Number of travellers must be a whole number.";
+            document.getElementById("travellers").focus();
+            return false;
+        }
+
+        return true;
+    }
+
+    if (currentStep === 1) {
+        if (!getValue("destination")) {
+            errorMessage.textContent = "Please enter your destination.";
+            document.getElementById("destination").focus();
+            return false;
+        }
+
+        return validNumber("hotelBudget", "Hotel budget", 1);
+    }
+
+    if (currentStep === 2) {
+        return true;
+    }
+
+    return true;
+}
+
+function showStep() {
+    steps.forEach((step, index) => {
+        step.classList.toggle("active", index === currentStep);
+    });
+
+    bars.forEach((bar, index) => {
+        bar.classList.toggle("active", index <= currentStep);
+    });
+
+    backBtn.disabled = currentStep === 0;
+
+    const labels = [
+        "Next: Hotels →",
+        "Next: Budget →",
+        "Generate Itinerary ✓"
+    ];
+
+    nextBtn.textContent = currentStep === 3
+        ? "Start Again ↻"
+        : labels[currentStep];
+
+    nextBtn.style.display = currentStep === 3 ? "none" : "inline-block";
+    backBtn.style.display = currentStep === 3 ? "none" : "inline-block";
+
+    if (currentStep === 2) updateBudgetPreview();
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function changeStep(direction) {
+    if (direction === 1) {
+        if (currentStep === 3) {
+            currentStep = 0;
+            showStep();
+            return;
+        }
+
+        if (!validateStep()) return;
+
+        if (currentStep === 2) {
+            await generateSummary();
+            currentStep = 3;
+            showStep();
+            return;
+        }
+    }
+
+    currentStep = Math.max(0, Math.min(3, currentStep + direction));
+    showStep();
+}
+
+function getCosts() {
+    const days = currentTripDays();
+    const selectedHotelOffer = tripPlan?.selectedHotelOffer;
+    const selectedHotelPrice = selectedHotelOffer?.price_per_night;
+    const hotelPrice = selectedHotelPrice !== null &&
+        selectedHotelPrice !== undefined &&
+        Number.isFinite(Number(selectedHotelPrice))
+        ? Number(selectedHotelPrice)
+        : null;
+    const nights = currentTripNights();
+    const hotel = hotelPrice === null
+        ? Number(getValue("hotelBudget")) * nights
+        : hotelPrice * nights;
+    const people = Number(getValue("travellers")) || Number(tripPlan?.people) || 1;
+    const enteredTransportCost = getValue("actualTransportCost");
+    const savedTransportCost = tripPlan?.transportActualCost;
+    const hasTransportCostValue = enteredTransportCost !== "" ||
+        (savedTransportCost !== null && savedTransportCost !== undefined);
+    const actualTransportCost = enteredTransportCost !== ""
+        ? Number(enteredTransportCost)
+        : Number(savedTransportCost);
+    const hasActualTransportCost = hasTransportCostValue &&
+        Number.isFinite(actualTransportCost) &&
+        actualTransportCost >= 0;
+    const transport = hasActualTransportCost
+        ? actualTransportCost
+        : tripPlan?.transportCostOverride != null
+            ? Number(tripPlan.transportCostOverride)
+            : getSelectedFare().cost;
+    const hasAiBudgetBreakdown = Boolean(
+        tripPlan &&
+        Object.prototype.hasOwnProperty.call(tripPlan, "budgetBreakdown")
+    );
+    const aiFood = getAiBudgetAmount("food");
+    const aiLocalTransport = getAiBudgetAmount("localTransport");
+    const aiActivities = getAiBudgetAmount("activities");
+    const aiOther = getAiBudgetAmount("other");
+    const food = hasAiBudgetBreakdown
+        ? aiFood || 0
+        : estimateFoodCost(days, people, getTravelStyle());
+    const localTransport = hasAiBudgetBreakdown ? aiLocalTransport || 0 : 0;
+    const entry = hasAiBudgetBreakdown
+        ? aiActivities || 0
+        : Number(tripPlan?.entryCost) || 0;
+    const other = hasAiBudgetBreakdown
+        ? aiOther || 0
+        : Number(tripPlan?.otherCost) || 0;
+
+    return {
+        hotel,
+        hotelPrice,
+        hasSelectedHotelOffer: Boolean(selectedHotelOffer),
+        transport,
+        hasActualTransportCost,
+        food,
+        foodAvailable: !hasAiBudgetBreakdown || aiFood !== null,
+        localTransport,
+        localTransportAvailable: !hasAiBudgetBreakdown || aiLocalTransport !== null,
+        entry,
+        entryAvailable: !hasAiBudgetBreakdown || aiActivities !== null,
+        other,
+        otherAvailable: !hasAiBudgetBreakdown || aiOther !== null,
+        hasAiBudgetBreakdown,
+        total: hotel + transport + food + localTransport + entry + other,
+        budget: Number(tripPlan?.budget) || 0
+    };
+}
+
+function getFareOptions() {
+    if (!routeDistances) return null;
+
+    const travellers = Number(getValue("travellers"));
+    const distance = routeDistances.distance_km;
+    let rate;
+    let rateLabel;
+    let perPerson = true;
+
+    switch (routeDistances.mode) {
+        case "Train":
+            rate = Number(getValue("trainClass"));
+            rateLabel = document.getElementById("trainClass")
+                .selectedOptions[0].textContent;
+            break;
+        case "Bus":
+            rate = Number(getValue("busType"));
+            rateLabel = document.getElementById("busType")
+                .selectedOptions[0].textContent;
+            break;
+        case "Cab":
+            rate = 14;
+            rateLabel = "₹14/km/vehicle";
+            perPerson = false;
+            break;
+        case "Flight":
+            rate = 5;
+            rateLabel = "₹5/km/person (rough estimate)";
+            break;
+        default:
+            return null;
+    }
+
+    return {
+        mode: routeDistances.mode,
+        distance,
+        distanceType: routeDistances.distance_type,
+        rateLabel,
+        cost: Math.round(rate * distance * (perPerson ? travellers : 1))
+    };
+}
+
+function getSelectedFare() {
+    return getFareOptions() || { cost: 0, rateLabel: "Not calculated" };
+}
+
+function getAiBudgetAmount(key) {
+    const amount = tripPlan?.budgetBreakdown?.[key];
+    if (amount === null || amount === undefined || amount === "") return null;
+    const numericAmount = Number(amount);
+    return Number.isFinite(numericAmount) && numericAmount >= 0
+        ? numericAmount
+        : null;
+}
+
+function renderFareEstimates() {
+    const container = document.getElementById("fareEstimates");
+    container.replaceChildren();
+    if (!routeDistances || routeDistances.mode === "Train") return;
+
+    const estimate = getFareOptions();
+    if (!estimate) return;
+
+    const card = document.createElement("article");
+    card.className = "result-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = `${estimate.mode} estimate`;
+    const distance = document.createElement("p");
+    distance.textContent =
+        `${estimate.distanceType}: ${estimate.distance} km`;
+    const rate = document.createElement("p");
+    rate.textContent = `Rate: ${estimate.rateLabel}`;
+    const fare = document.createElement("p");
+    fare.textContent = `Estimated total: ${money(estimate.cost)}`;
+
+    card.append(heading, distance, rate, fare);
+    container.appendChild(card);
+}
+
+function clearFlightResults(message = "") {
+    flightRequestId++;
+    document.getElementById("flightSearchStatus").textContent = message;
+    document.getElementById("flightSearchResults").replaceChildren();
+}
+
+function renderFlightResults(flights) {
+    const container = document.getElementById("flightSearchResults");
+    container.replaceChildren();
+
+    for (const flight of flights) {
+        const card = document.createElement("article");
+        card.className = "flight-card";
+
+        const heading = document.createElement("h4");
+        heading.textContent = [
+            flight.airline,
+            flight.flight_number && `· ${flight.flight_number}`
+        ].filter(Boolean).join(" ");
+
+        const route = document.createElement("p");
+        route.textContent =
+            `${flight.departure_airport} (${flight.departure_iata}) → ` +
+            `${flight.arrival_airport} (${flight.arrival_iata})`;
+
+        const times = document.createElement("p");
+        times.textContent =
+            `Departure: ${formatFlightTime(flight.departure_time)} · ` +
+            `Arrival: ${formatFlightTime(flight.arrival_time)}`;
+
+        const status = document.createElement("p");
+        status.textContent = `Status: ${flight.status}`;
+        card.append(heading, route, times, status);
+        container.appendChild(card);
+    }
+}
+
+function formatFlightTime(value) {
+    if (!value) return "Unavailable";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
+
+async function searchFlightOptions(origin, destination) {
+    const requestId = ++flightRequestId;
+    const status = document.getElementById("flightSearchStatus");
+    status.textContent = "Flight Agent is searching this route…";
+    document.getElementById("flightSearchResults").replaceChildren();
+
+    try {
+        const params = new URLSearchParams({ origin, destination });
+        const response = await fetch(`/api/flights/?${params}`);
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.error || "Could not search flights.");
+        }
+        if (
+            requestId !== flightRequestId ||
+            getValue("transport") !== "Flight" ||
+            origin !== getValue("startingCity") ||
+            destination !== getValue("destinationCity")
+        ) return;
+
+        if (!Array.isArray(result.flights)) {
+            throw new Error("Flight service returned an invalid result.");
+        }
+        renderFlightResults(result.flights);
+        status.textContent = result.message;
+    } catch (error) {
+        if (requestId === flightRequestId) {
+            status.textContent = error.message || "Could not connect to the flight service.";
+        }
+    }
+}
+
+function clearTrainResults(message = "") {
+    trainRequestId++;
+    displayedTrainJourneys = [];
+    document.getElementById("searchTrainsBtn").disabled = false;
+    document.getElementById("trainSearchStatus").textContent = message;
+    document.getElementById("trainSearchResults").replaceChildren();
+    clearReturnTrainResults();
+}
+
+function clearReturnTrainResults(message = "") {
+    returnTrainRequestId++;
+    displayedTrainJourneys = displayedTrainJourneys.filter(
+        journey => journey.label !== "Return trains"
+    );
+    document.getElementById("searchReturnTrainsBtn").disabled = false;
+    document.getElementById("returnTrainSearchStatus").textContent = message;
+    document.getElementById("returnTrainSearchResults").replaceChildren();
+}
+
+function formatTrainDuration(value) {
+    const minutes = Number(value);
+    if (!Number.isFinite(minutes) || minutes < 0) return "Unavailable";
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    return hours ? `${hours}h ${remainingMinutes}m` : `${remainingMinutes}m`;
+}
+
+function normalizeTrainClassCode(value) {
+    const code = String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    return ({
+        "3AC": "3A",
+        "AC3TIER": "3A",
+        "2AC": "2A",
+        "AC2TIER": "2A",
+        "1AC": "1A",
+        "ACFIRSTCLASS": "1A",
+        "SLEEPER": "SL"
+    })[code] || code;
+}
+
+function renderTrainTicketEstimate(train, element) {
+    const selectedClass = document.getElementById("trainClass").selectedOptions[0];
+    const classCode = normalizeTrainClassCode(selectedClass.dataset.classCode);
+    const availableClasses = Array.isArray(train.classes)
+        ? train.classes.map(normalizeTrainClassCode)
+        : [];
+
+    element.className = "train-ticket-estimate";
+
+    if (
+        availableClasses.length &&
+        !availableClasses.includes(classCode)
+    ) {
+        element.textContent = `${classCode} is not listed for this train.`;
+        return;
+    }
+
+    const fareItem = Array.isArray(train.availability_summary)
+        ? train.availability_summary.find(item =>
+            item &&
+            typeof item === "object" &&
+            normalizeTrainClassCode(item.class_code) === classCode
+        )
+        : null;
+    const fare = Number(fareItem?.fare);
+    if (!fareItem || fareItem.fare === null || fareItem.fare === undefined ||
+        !Number.isFinite(fare)) {
+        element.textContent = `Fare for ${classCode} is unavailable.`;
+        return;
+    }
+
+    element.textContent = `Fare (${classCode}): ${money(fare)}`;
+}
+
+const TRAIN_WEEKDAYS = [
+    { code: "MON", label: "Monday" },
+    { code: "TUE", label: "Tuesday" },
+    { code: "WED", label: "Wednesday" },
+    { code: "THU", label: "Thursday" },
+    { code: "FRI", label: "Friday" },
+    { code: "SAT", label: "Saturday" },
+    { code: "SUN", label: "Sunday" }
+];
+
+function renderTrainResults(journeys, containerId = "trainSearchResults") {
+    const container = document.getElementById(containerId);
+    container.replaceChildren();
+    const orderedJourneys = [
+        ...journeys.filter(journey => journey.label !== "Return trains"),
+        ...journeys.filter(journey => journey.label === "Return trains")
+    ];
+
+    for (const journey of orderedJourneys) {
+        const group = document.createElement("section");
+        group.className = "train-result-group";
+        const groupHeading = document.createElement("h4");
+        groupHeading.className = "train-result-heading";
+        groupHeading.textContent =
+            `${journey.label}: ${journey.origin} → ${journey.destination} · ${journey.date}`;
+        group.appendChild(groupHeading);
+
+        for (const train of journey.trains) {
+            const card = document.createElement("article");
+            card.className = "train-card";
+
+            const heading = document.createElement("h4");
+            heading.textContent =
+                `${train.train_number || "Train"} · ${train.train_name || "Name unavailable"}`;
+
+            const route = document.createElement("p");
+            route.className = "train-stations";
+            const originStation = document.createElement("strong");
+            originStation.textContent =
+                train.from_station_name || train.from_station_code || "Station unavailable";
+            const destinationStation = document.createElement("strong");
+            destinationStation.textContent =
+                train.to_station_name || train.to_station_code || "Station unavailable";
+            route.append(
+                originStation,
+                document.createTextNode(` (${train.from_station_code || "—"}) → `),
+                destinationStation,
+                document.createTextNode(` (${train.to_station_code || "—"})`)
+            );
+
+            const timings = document.createElement("p");
+            timings.textContent =
+                `Departure: ${train.departure_time || "Unavailable"} · ` +
+                `Arrival: ${train.arrival_time || "Unavailable"} · ` +
+                `Duration: ${formatTrainDuration(train.duration_minutes)}`;
+
+            card.append(heading, route, timings);
+            if (
+                train.distance_km !== null &&
+                train.distance_km !== undefined &&
+                Number.isFinite(Number(train.distance_km))
+            ) {
+                const distance = document.createElement("p");
+                distance.textContent = `Distance: ${train.distance_km} km`;
+                card.appendChild(distance);
+            }
+            if (Array.isArray(train.classes) && train.classes.length) {
+                const classes = document.createElement("p");
+                classes.textContent = `Classes: ${train.classes.join(", ")}`;
+                card.appendChild(classes);
+            }
+            const activeRunningDays = new Set(
+                (Array.isArray(train.running_days) ? train.running_days : [])
+                    .filter(day => typeof day === "string")
+                    .map(day => day.trim().toUpperCase().slice(0, 3))
+            );
+            const runningDaysLabel = document.createElement("p");
+            const runningDaysTitle = document.createElement("strong");
+            runningDaysTitle.textContent = "Runs:";
+            runningDaysLabel.appendChild(runningDaysTitle);
+            const runningDays = document.createElement("div");
+            runningDays.className = "availability-list";
+            for (const day of TRAIN_WEEKDAYS) {
+                const badge = document.createElement("span");
+                const runsOnDay = activeRunningDays.has(day.code);
+                badge.className =
+                    `availability-badge availability-${runsOnDay ? "available" : "unavailable"}`;
+                badge.textContent = runsOnDay ? day.label : `✕ ${day.label}`;
+                badge.setAttribute(
+                    "aria-label",
+                    `${day.label}: ${runsOnDay ? "runs" : "does not run"}`
+                );
+                runningDays.appendChild(badge);
+            }
+            card.append(runningDaysLabel, runningDays);
+
+            if (Array.isArray(train.availability_summary) && train.availability_summary.length) {
+                const availabilityLabel = document.createElement("p");
+                const availabilityTitle = document.createElement("strong");
+                availabilityTitle.textContent = "Availability / fare (may be stale):";
+                availabilityLabel.appendChild(availabilityTitle);
+
+                const availabilityList = document.createElement("div");
+                availabilityList.className = "availability-list";
+                for (const item of train.availability_summary) {
+                    if (!item || typeof item !== "object") continue;
+                    const badge = document.createElement("span");
+                    badge.className = `availability-badge availability-${availabilityTone(item)}`;
+                    const fare = item.fare !== null &&
+                        item.fare !== undefined &&
+                        Number.isFinite(Number(item.fare))
+                        ? ` · ${money(item.fare)}`
+                        : "";
+                    badge.textContent =
+                        `${item.class_code || "Class"}: ` +
+                        `${item.text || item.status || "Status unavailable"}${fare}`;
+                    availabilityList.appendChild(badge);
+                }
+                if (availabilityList.childElementCount) {
+                    card.append(availabilityLabel, availabilityList);
+                }
+            }
+
+            const fareEstimate = document.createElement("p");
+            renderTrainTicketEstimate(train, fareEstimate);
+            const bookingLink = document.createElement("a");
+            bookingLink.className = "train-booking-link";
+            bookingLink.href = "https://www.irctc.co.in/nget/train-search";
+            bookingLink.target = "_blank";
+            bookingLink.rel = "noopener noreferrer";
+            bookingLink.textContent = "Book this train on IRCTC ↗";
+            card.append(fareEstimate, bookingLink);
+            group.appendChild(card);
+        }
+        container.appendChild(group);
+    }
+}
+
+function availabilityTone(item) {
+    const status = `${item.text || ""} ${item.status || ""}`.toUpperCase();
+    if (/\bRLWL\b/.test(status)) return "rlwl";
+    if (/\bNOT AVAILABLE\b|\bREGRET\b|\bCANCELLED\b/.test(status)) {
+        return "unavailable";
+    }
+    if (/\bAVAILABLE\b|\bCNF\b|\bCONFIRMED\b/.test(status)) {
+        return "available";
+    }
+    if (/\bRAC\b/.test(status)) return "rac";
+    if (/\bWL\b|\bWAITLIST\b|\bGNWL\b|\bPQWL\b|\bTQWL\b/.test(status)) {
+        return "waitlist";
+    }
+    return "unknown";
+}
+
+async function fetchTrainJourney(origin, destination, date, label) {
+    const params = new URLSearchParams({ origin, destination, date });
+    const response = await fetch(`/api/trains/?${params}`);
+    const result = await response.json();
+    if (!response.ok) {
+        throw new Error(result.error || "Could not search trains.");
+    }
+    if (!Array.isArray(result.trains)) {
+        throw new Error("RailCore returned an invalid train result.");
+    }
+    return {
+        label,
+        origin,
+        destination,
+        date,
+        trains: result.trains,
+        message: result.message
+    };
+}
+
+async function searchTrainOptions() {
+    const origin = getValue("startingCity");
+    const destination = getValue("destinationCity");
+    const journeyDate = getValue("trainDate");
+    const status = document.getElementById("trainSearchStatus");
+
+    if (getValue("transport") !== "Train") return;
+    if (!origin || !destination) {
+        clearTrainResults("Enter both cities to search RailCore train routes.");
+        return;
+    }
+    if (!journeyDate) {
+        clearTrainResults("Choose a journey date to search RailCore train routes.");
+        return;
+    }
+
+    const requestId = ++trainRequestId;
+    const button = document.getElementById("searchTrainsBtn");
+    button.disabled = true;
+    status.textContent = "RailCore is searching going trains…";
+    document.getElementById("trainSearchResults").replaceChildren();
+    displayedTrainJourneys = [];
+    clearReturnTrainResults();
+
+    try {
+        const journey = await fetchTrainJourney(
+            origin,
+            destination,
+            journeyDate,
+            "Going trains"
+        );
+        if (
+            requestId !== trainRequestId ||
+            getValue("transport") !== "Train" ||
+            origin !== getValue("startingCity") ||
+            destination !== getValue("destinationCity") ||
+            journeyDate !== getValue("trainDate")
+        ) return;
+
+        displayedTrainJourneys = [journey];
+        renderTrainResults([journey], "trainSearchResults");
+        status.textContent =
+            journey.message || `${journey.trains.length} going train(s) found.`;
+    } catch (error) {
+        if (requestId === trainRequestId) {
+            status.textContent =
+                error.message || "Could not connect to the RailCore train service.";
+        }
+    } finally {
+        if (requestId === trainRequestId) button.disabled = false;
+    }
+}
+
+async function searchReturnTrainOptions() {
+    const origin = getValue("startingCity");
+    const destination = getValue("destinationCity");
+    const journeyDate = getValue("trainDate");
+    const returnDate = getValue("returnTrainDate");
+    const status = document.getElementById("returnTrainSearchStatus");
+    const button = document.getElementById("searchReturnTrainsBtn");
+
+    if (!document.getElementById("includeReturnJourney").checked) return;
+    if (getValue("transport") !== "Train") return;
+    if (!origin || !destination || !journeyDate) {
+        clearReturnTrainResults("Search going trains first by entering both cities and a date.");
+        return;
+    }
+    if (!displayedTrainJourneys.some(journey => journey.label === "Going trains")) {
+        clearReturnTrainResults("Search going trains first, then choose a return date.");
+        return;
+    }
+    if (!returnDate) {
+        clearReturnTrainResults("Choose a return journey date.");
+        return;
+    }
+    if (returnDate < journeyDate) {
+        clearReturnTrainResults("Return date must be on or after the going journey date.");
+        return;
+    }
+
+    const requestId = ++returnTrainRequestId;
+    button.disabled = true;
+    status.textContent = "RailCore is searching return trains…";
+    document.getElementById("returnTrainSearchResults").replaceChildren();
+
+    try {
+        const journey = await fetchTrainJourney(
+            destination,
+            origin,
+            returnDate,
+            "Return trains"
+        );
+        if (
+            requestId !== returnTrainRequestId ||
+            !document.getElementById("includeReturnJourney").checked ||
+            getValue("transport") !== "Train" ||
+            origin !== getValue("startingCity") ||
+            destination !== getValue("destinationCity") ||
+            journeyDate !== getValue("trainDate") ||
+            returnDate !== getValue("returnTrainDate")
+        ) return;
+
+        displayedTrainJourneys = [
+            ...displayedTrainJourneys.filter(
+                result => result.label !== "Return trains"
+            ),
+            journey
+        ];
+        renderTrainResults([journey], "returnTrainSearchResults");
+        status.textContent =
+            journey.message || `${journey.trains.length} return train(s) found.`;
+    } catch (error) {
+        if (requestId === returnTrainRequestId) {
+            status.textContent =
+                error.message || "Could not connect to the RailCore train service.";
+        }
+    } finally {
+        if (requestId === returnTrainRequestId) button.disabled = false;
+    }
+}
+
+function clearRouteResults(message = "") {
+    routeRequestId++;
+    routeDistances = null;
+    document.getElementById("distanceResult").hidden = true;
+    document.getElementById("fareEstimates").replaceChildren();
+    document.getElementById("routeStatus").textContent = message;
+    clearFlightResults();
+    clearTrainResults();
+}
+
+async function calculateRoute() {
+    const startingCity = getValue("startingCity");
+    const destinationCity = getValue("destinationCity");
+    const status = document.getElementById("routeStatus");
+
+    if (!startingCity || !destinationCity) {
+        status.textContent = "Enter both starting and destination cities.";
+        document.getElementById(
+            startingCity ? "destinationCity" : "startingCity"
+        ).focus();
+        return;
+    }
+
+    if (getValue("transport") === "Flight") {
+        document.getElementById("flightSearchPanel").hidden = false;
+        searchFlightOptions(startingCity, destinationCity);
+    } else {
+        clearFlightResults();
+    }
+    if (getValue("transport") === "Train") {
+        document.getElementById("trainSearchPanel").hidden = false;
+        searchTrainOptions();
+    } else {
+        clearTrainResults();
+    }
+
+    const requestId = ++routeRequestId;
+    routeDistances = null;
+    document.getElementById("distanceResult").hidden = true;
+    document.getElementById("fareEstimates").replaceChildren();
+    status.textContent = "Finding cities and calculating route distance…";
+
+    try {
+        const params = new URLSearchParams({
+            starting_city: startingCity,
+            destination_city: destinationCity,
+            mode: getValue("transport")
+        });
+        if (!params.get("mode")) {
+            status.textContent = "Choose a transport mode first.";
+            return;
+        }
+        const response = await fetch(`/api/route-distance/?${params}`);
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.error || "Could not calculate the route.");
+        }
+        if (
+            requestId !== routeRequestId ||
+            startingCity !== getValue("startingCity") ||
+            destinationCity !== getValue("destinationCity") ||
+            result.mode !== getValue("transport")
+        ) return;
+
+        routeDistances = result;
+        const distanceResult = document.getElementById("distanceResult");
+        distanceResult.replaceChildren();
+        const heading = document.createElement("h3");
+        heading.textContent = `${startingCity} → ${destinationCity}`;
+        const details = document.createElement("p");
+        details.textContent = `${result.mode} ${result.distance_type}: ${result.distance_km} km.`;
+        distanceResult.append(heading, details);
+        distanceResult.hidden = false;
+        status.textContent = "Distance and fare estimates calculated.";
+        renderFareEstimates();
+    } catch (error) {
+        if (requestId === routeRequestId) {
+            status.textContent = error.message;
+            errorMessage.textContent = error.message;
+        }
+    }
+}
+
+function updateBudgetPreview() {
+    const c = getCosts();
+    const remaining = c.budget - c.total;
+
+    document.getElementById("budgetPreview").innerHTML = `
+        <h3>Trip budget total</h3>
+        <p style="line-height:2">
+            ${c.hotelPrice !== null
+                ? "Selected hotel offer × nights"
+                : c.hasSelectedHotelOffer
+                    ? "Hotel budget estimate (selected offer has no price)"
+                    : `Hotel budget estimate × ${currentTripNights()} night(s)`}: ${money(c.hotel)}<br>
+            ${c.hasActualTransportCost
+                ? "Entered booked route transport"
+                : "Route transport estimate"}: ${money(c.transport)}<br>
+            Plan Trip food estimate: ${c.foodAvailable ? money(c.food) : "Unavailable"}<br>
+            Plan Trip local transport estimate: ${c.localTransportAvailable ? money(c.localTransport) : "Unavailable"}<br>
+            Plan Trip activities and entry fees: ${c.entryAvailable ? money(c.entry) : "Unavailable"}<br>
+            Plan Trip other expenses: ${c.otherAvailable ? money(c.other) : "Unavailable"}
+        </p>
+        <hr class="section-divider">
+        <p class="amount">${money(c.total)}</p>
+        <p style="margin-top:8px">
+            ${c.budget > 0
+                ? (remaining >= 0
+                    ? `Remaining budget: ${money(remaining)}`
+                    : `Over budget by: ${money(Math.abs(remaining))}`)
+                : "Set a trip budget in Plan Your Trip to compare your estimate."}
+        </p>
+        <p>Plan Trip accommodation and arrival/departure transport are excluded; the selected hotel offer and route transport are counted separately.</p>
+        ${c.hasAiBudgetBreakdown &&
+            (!c.foodAvailable || !c.localTransportAvailable ||
+                !c.entryAvailable || !c.otherAvailable)
+            ? "<p>Some Plan Trip budget estimates were missing and are not included.</p>"
+            : ""}
+    `;
+}
+
+function currentTripDays() {
+    return Math.min(30, Math.max(1, Number(tripPlan?.days) || 2));
+}
+
+function currentTripNights() {
+    if (tripPlan?.startDate && tripPlan?.endDate) {
+        const start = Date.parse(`${tripPlan.startDate}T00:00:00Z`);
+        const end = Date.parse(`${tripPlan.endDate}T00:00:00Z`);
+        if (Number.isFinite(start) && Number.isFinite(end) && end >= start) {
+            return Math.round((end - start) / 86400000);
+        }
+    }
+    return currentTripDays();
+}
+
+let hotelSearchRequestId = 0;
+let hotelSearchDebounceTimer;
+
+const hotelProviderBrands = [
+    { match: "agoda", domain: "agoda.com", color: "#d7195b" },
+    { match: "booking", domain: "booking.com", color: "#003b95" },
+    { match: "makemytrip", domain: "makemytrip.com", color: "#e11b22" },
+    { match: "goibibo", domain: "goibibo.com", color: "#ee5f10" },
+    { match: "easemytrip", domain: "easemytrip.com", color: "#1688f2" },
+    { match: "yatra", domain: "yatra.com", color: "#e31837" },
+    { match: "hotels.com", domain: "hotels.com", color: "#d32f2f" },
+    { match: "expedia", domain: "expedia.com", color: "#00355f" },
+    { match: "trip.com", domain: "trip.com", color: "#287dfa" },
+    { match: "tripadvisor", domain: "tripadvisor.com", color: "#168a55" },
+    { match: "trivago", domain: "trivago.com", color: "#007fad" },
+    { match: "airbnb", domain: "airbnb.com", color: "#e53950" },
+    { match: "cleartrip", domain: "cleartrip.com", color: "#e53935" },
+    { match: "oyo", domain: "oyorooms.com", color: "#ee2e24" },
+    { match: "ixigo", domain: "ixigo.com", color: "#e66b16" },
+    { match: "kayak", domain: "kayak.com", color: "#e55b13" },
+    { match: "hometogo", domain: "hometogo.com", color: "#5436db" },
+    { match: "traveloka", domain: "traveloka.com", color: "#087acb" },
+    { match: "vio.com", domain: "vio.com", color: "#5c35a5" },
+    { match: "edreams", domain: "edreams.com", color: "#cc1768" },
+    { match: "despegar", domain: "despegar.com", color: "#e85a24" },
+    { match: "travelmyth", domain: "travelmyth.com", color: "#4056a1" },
+    { match: "bluepillow", domain: "bluepillow.com", color: "#008f9c" },
+    { match: "mytravaly", domain: "mytravaly.com", color: "#e85d2a" },
+    { match: "bookmybooking", domain: "bookmybooking.com", color: "#138a72" },
+    { match: "qantas", domain: "qantas.com", color: "#c8102e" },
+    { match: "goseek", domain: "goseek.com", color: "#168c82" },
+    { match: "etrip", domain: "etrip.net", color: "#3867a8" },
+    { match: "reserving", domain: "reserving.com", color: "#168b78" },
+    { match: "6e hotels", domain: "6ehotels.com", color: "#253b80" },
+    { match: "bag2bag", domain: "bag2bag.com", color: "#d8782d" },
+    { match: "hire a camp", domain: "hireacamp.com", color: "#2f6b4f" },
+    { match: "lemon tree", domain: "lemontreehotels.com", color: "#00843d" },
+    { match: "travelocity", domain: "travelocity.com", color: "#0875c9" }
+];
+
+function getHotelProviderBrand(offer) {
+    const providerName = offer.provider || "Book now";
+    const providerText = providerName.toLowerCase();
+    const knownBrand = hotelProviderBrands.find(brand =>
+        providerText.includes(brand.match)
+    );
+    if (knownBrand) {
+        return { ...knownBrand, name: providerName };
+    }
+
+    const domainInName = providerText.match(/[a-z0-9-]+(?:\.[a-z0-9-]+)+/);
+    const offerUrl = new URL(offer.url);
+    const landingUrl = URL.canParse(offerUrl.searchParams.get("pcurl") || "")
+        ? new URL(offerUrl.searchParams.get("pcurl"))
+        : offerUrl;
+    const domain = domainInName
+        ? domainInName[0]
+        : landingUrl.hostname.replace(/^www\./, "");
+    return { name: providerName, domain, color: "#6d28d9" };
+}
+
+async function searchHotels() {
+    const city = getValue("destination");
+    const status = document.getElementById("hotelSearchStatus");
+    const results = document.getElementById("hotelSearchResults");
+    const button = document.getElementById("searchHotelsBtn");
+    const requestId = ++hotelSearchRequestId;
+    status.textContent = "";
+    results.replaceChildren();
+    errorMessage.textContent = "";
+
+    if (!city) {
+        status.textContent = "Please enter a city to search for hotels.";
+        return;
+    }
+
+    button.disabled = true;
+    status.textContent = "Searching hotels…";
+
+    try {
+        const params = new URLSearchParams({ city });
+        const response = await fetch(`/api/hotels/?${params}`);
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.error || "Could not search hotels.");
+        }
+
+        if (requestId !== hotelSearchRequestId || city !== getValue("destination")) {
+            return;
+        }
+        status.textContent = result.message || "";
+        result.hotels.forEach(hotel => {
+            const card = document.createElement("article");
+            card.className = "result-card hotel-result-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = hotel.name;
+            const details = document.createElement("p");
+            details.textContent = `${hotel.city} · Destination rank ${hotel.rank}`;
+            card.append(heading, details);
+
+            const offers = document.createElement("div");
+            offers.className = "hotel-offers";
+            for (const offer of hotel.offers || []) {
+                const brand = getHotelProviderBrand(offer);
+                const bookingLink = document.createElement("a");
+                bookingLink.className = "hotel-offer-button";
+                bookingLink.href = offer.url;
+                bookingLink.target = "_blank";
+                bookingLink.rel = "noopener noreferrer";
+                bookingLink.style.setProperty("--provider-color", brand.color);
+
+                const logo = document.createElement("img");
+                logo.className = "hotel-offer-logo";
+                logo.alt = "";
+                logo.setAttribute("aria-hidden", "true");
+                logo.referrerPolicy = "no-referrer";
+                logo.loading = "lazy";
+                logo.src =
+                    `https://www.google.com/s2/favicons?domain=${encodeURIComponent(brand.domain)}&sz=64`;
+                logo.addEventListener("error", () => {
+                    const fallback = document.createElement("span");
+                    fallback.className = "hotel-offer-logo-fallback";
+                    fallback.textContent = brand.name.slice(0, 1).toUpperCase();
+                    fallback.setAttribute("aria-hidden", "true");
+                    logo.replaceWith(fallback);
+                }, { once: true });
+
+                const priceText = offer.price_per_night === null
+                    ? "Price unavailable"
+                    : `${money(offer.price_per_night)} per night`;
+                const dates = [
+                    offer.check_in ? `Check-in ${offer.check_in}` : "",
+                    offer.check_out ? `Check-out ${offer.check_out}` : ""
+                ].filter(Boolean).join(" · ");
+                const offerText = document.createElement("span");
+                offerText.textContent =
+                    `${brand.name} · ${priceText}` + (dates ? ` · ${dates}` : "");
+                bookingLink.append(logo, offerText);
+                bookingLink.addEventListener("click", () => {
+                    const price = offer.price_per_night === null
+                        ? null
+                        : Number(offer.price_per_night);
+                    tripPlan = {
+                        ...(tripPlan || {}),
+                        places: Array.isArray(tripPlan?.places) ? tripPlan.places : [],
+                        selectedHotelOffer: {
+                            name: hotel.name,
+                            city: hotel.city,
+                            provider: brand.name,
+                            url: offer.url,
+                            price_per_night: Number.isFinite(price) ? price : null
+                        }
+                    };
+                    sessionStorage.setItem("travelmateTripPlan", JSON.stringify(tripPlan));
+                    status.textContent = price === null
+                        ? `${hotel.name} selected, but its offer price is unavailable.`
+                        : `${hotel.name} selected at ${money(price)} per night; its trip total is included in the budget.`;
+                    if (currentStep === 2) updateBudgetPreview();
+                    if (currentStep === 3) generateSummary();
+                });
+                offers.appendChild(bookingLink);
+            }
+            if (offers.childElementCount) card.appendChild(offers);
+
+            results.appendChild(card);
+        });
+        if (!result.hotels.length) {
+            status.textContent = result.message || `No hotels are listed for ${city}.`;
+        }
+    } catch (error) {
+        if (requestId === hotelSearchRequestId) {
+            status.textContent = error.message || "Could not search hotels.";
+        }
+    } finally {
+        if (requestId === hotelSearchRequestId) button.disabled = false;
+    }
+}
+
+function scheduleHotelSearch() {
+    window.clearTimeout(hotelSearchDebounceTimer);
+    hotelSearchRequestId++;
+    document.getElementById("searchHotelsBtn").disabled = false;
+    document.getElementById("hotelSearchResults").replaceChildren();
+    const city = getValue("destination");
+    document.getElementById("hotelSearchStatus").textContent =
+        city ? "Searching hotels…" : "";
+    if (city) {
+        hotelSearchDebounceTimer = window.setTimeout(searchHotels, 500);
+    }
+}
+
+function parseTime(value) {
+    if (!value) return null;
+    const [hours, minutes] = value.split(":").map(Number);
+    if (!Number.isInteger(hours) || !Number.isInteger(minutes)) return null;
+    return hours * 60 + minutes;
+}
+
+function formatMinutes(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const remainder = minutes % 60;
+    return `${String(hours).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+}
+
+function schedulePlaces(places, dayCount) {
+    const days = Array.from({ length: dayCount }, () => []);
+    const dayEndTimes = Array(dayCount).fill(0);
+    const unscheduled = [];
+    const visitDuration = 60;
+
+    places.forEach(place => {
+        const opening = parseTime(place.opening_time) ?? 9 * 60;
+        const closing = parseTime(place.closing_time) ?? 18 * 60;
+        let placed = false;
+
+        for (let dayIndex = 0; dayIndex < dayCount; dayIndex++) {
+            const start = Math.max(dayEndTimes[dayIndex], opening);
+            if (start + visitDuration <= closing) {
+                days[dayIndex].push({ place, start, end: start + visitDuration });
+                dayEndTimes[dayIndex] = start + visitDuration;
+                placed = true;
+                break;
+            }
+        }
+
+        if (!placed) unscheduled.push(place);
+    });
+
+    return { days, unscheduled };
+}
+
+function renderSchedule(container, places, dayCount) {
+    const schedule = schedulePlaces(places, dayCount);
+    const heading = document.createElement("h4");
+    heading.textContent = `Revised ${dayCount}-day itinerary`;
+    container.appendChild(heading);
+
+    schedule.days.forEach((visits, index) => {
+        const day = document.createElement("p");
+        const visitText = visits.length
+            ? visits.map(visit =>
+                `${formatMinutes(visit.start)}–${formatMinutes(visit.end)} ${visit.place.place_name}`
+            ).join(", ")
+            : "No places scheduled";
+        day.textContent = `Day ${index + 1}: ${visitText}`;
+        container.appendChild(day);
+    });
+
+    if (schedule.unscheduled.length) {
+        const overflow = document.createElement("p");
+        overflow.textContent = `Could not fit within opening hours: ${
+            schedule.unscheduled.map(place => place.place_name).join(", ")
+        }. Consider removing lower-priority places or adding a day.`;
+        container.appendChild(overflow);
+    }
+
+    return schedule;
+}
+
+function renderWhatIfFields() {
+    const scenario = getValue("whatIfScenario");
+    const fields = document.getElementById("whatIfFields");
+    const status = document.getElementById("whatIfStatus");
+    fields.replaceChildren();
+    status.textContent = "";
+    document.getElementById("whatIfResult").replaceChildren();
+    lastWhatIfResult = null;
+
+    if (scenario === "budget") {
+        fields.innerHTML = `
+            <div class="field full">
+                <label for="whatIfBudget">New total budget (₹)</label>
+                <input id="whatIfBudget" type="number" min="1"
+                       value="${Number(tripPlan?.budget) || 1}">
+            </div>`;
+    } else if (scenario === "time") {
+        fields.innerHTML = `
+            <div class="field full">
+                <label for="whatIfDays">Available trip days</label>
+                <input id="whatIfDays" type="number" min="1"
+                       max="${Math.max(1, currentTripDays() - 1)}"
+                       value="${Math.max(1, currentTripDays() - 1)}"
+                       ${currentTripDays() <= 1 ? "disabled" : ""}>
+            </div>`;
+    } else if (scenario === "place") {
+        fields.innerHTML = `
+            <div class="field">
+                <label for="whatIfPlaceAction">Change</label>
+                <select id="whatIfPlaceAction">
+                    <option value="closed">Place is closed</option>
+                    <option value="remove">Remove a place</option>
+                    <option value="add">Add a place</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="whatIfPlace">Place</label>
+                <select id="whatIfPlace"></select>
+            </div>`;
+        populateWhatIfPlaces();
+        document.getElementById("whatIfPlaceAction").addEventListener(
+            "change",
+            populateWhatIfPlaces
+        );
+    } else if (scenario === "hotel") {
+        fields.innerHTML = `
+            <div class="field full">
+                <label for="whatIfHotelType">Alternative accommodation type</label>
+                <select id="whatIfHotelType">
+                    <option value="Hostel">Hostel (estimated 20% less)</option>
+                    <option value="Budget hotel">Budget hotel (same budget)</option>
+                    <option value="Homestay">Homestay (estimated 10% more)</option>
+                    <option value="Resort">Resort (estimated 50% more)</option>
+                    <option value="Luxury hotel">Luxury hotel (estimated 100% more)</option>
+                </select>
+            </div>`;
+    } else if (scenario === "transport") {
+        fields.innerHTML = `
+            <div class="field full">
+                <label for="whatIfTransport">New transport mode</label>
+                <select id="whatIfTransport">
+                    <option value="Bus">Bus</option>
+                    <option value="Train">Train</option>
+                    <option value="Cab">Cab / Taxi</option>
+                    <option value="Flight">Flight</option>
+                </select>
+            </div>
+            <div class="field full" id="whatIfTrainClassField" hidden>
+                <label for="whatIfTrainClass">Train class</label>
+                <select id="whatIfTrainClass">
+                    <option value="0.8">Sleeper (SL) — ₹0.80/km/person</option>
+                    <option value="1.5">AC 3 Tier (3AC) — ₹1.50/km/person</option>
+                    <option value="2.2">AC 2 Tier (2AC) — ₹2.20/km/person</option>
+                    <option value="3.5">AC First Class (1AC) — ₹3.50/km/person</option>
+                </select>
+            </div>
+            <div class="field full" id="whatIfBusTypeField" hidden>
+                <label for="whatIfBusType">Bus type</label>
+                <select id="whatIfBusType">
+                    <option value="1.2">Non-AC — ₹1.20/km/person</option>
+                    <option value="2">AC — ₹2.00/km/person</option>
+                </select>
+            </div>`;
+        const modeSelect = document.getElementById("whatIfTransport");
+        modeSelect.value = getValue("transport") || "Bus";
+        modeSelect.addEventListener("change", updateWhatIfTransportFields);
+        updateWhatIfTransportFields();
+    }
+}
+
+function populateWhatIfPlaces() {
+    const action = getValue("whatIfPlaceAction");
+    const select = document.getElementById("whatIfPlace");
+    select.replaceChildren();
+
+    const list = action === "add" ? whatIfCandidates : whatIfPlaces;
+    list.forEach((place, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = `${place.place_name} — ${place.category}`;
+        select.appendChild(option);
+    });
+
+    if (!list.length && action !== "add") {
+        const option = document.createElement("option");
+        option.textContent = "No places in this trip";
+        option.disabled = true;
+        select.appendChild(option);
+    }
+}
+
+async function loadWhatIfCandidates() {
+    const destination = tripPlan?.destination || getValue("destination");
+    if (!destination) throw new Error("Enter a trip destination before adding places.");
+
+    const response = await fetch(
+        `/api/places/?${new URLSearchParams({ destination, category: "" })}`
+    );
+    if (!response.ok) throw new Error("Could not load places for this destination.");
+
+    const result = await response.json();
+    whatIfCandidates = (result.places || []).filter(candidate =>
+        !whatIfPlaces.some(place =>
+            place.place_name === candidate.place_name && place.city === candidate.city
+        )
+    );
+    populateWhatIfPlaces();
+}
+
+function updateWhatIfTransportFields() {
+    const mode = getValue("whatIfTransport");
+    document.getElementById("whatIfTrainClassField").hidden = mode !== "Train";
+    document.getElementById("whatIfBusTypeField").hidden = mode !== "Bus";
+}
+
+async function requestRouteDistance(mode) {
+    const startingCity = getValue("startingCity");
+    const destinationCity = getValue("destinationCity");
+    if (!startingCity || !destinationCity) {
+        throw new Error("Enter starting and destination cities in the Transport step first.");
+    }
+
+    const params = new URLSearchParams({
+        starting_city: startingCity,
+        destination_city: destinationCity,
+        mode
+    });
+    const response = await fetch(`/api/route-distance/?${params}`);
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not calculate the route.");
+    return result;
+}
+
+function estimateWhatIfFare(mode, distance, trainRate, busRate) {
+    const travellers = Number(getValue("travellers")) || Number(tripPlan?.people) || 1;
+    if (mode === "Train") {
+        return {
+            rate: `₹${Number(trainRate).toFixed(2)}/km/person`,
+            cost: Math.round(distance * Number(trainRate) * travellers)
+        };
+    }
+    if (mode === "Bus") {
+        return {
+            rate: `₹${Number(busRate).toFixed(2)}/km/person`,
+            cost: Math.round(distance * Number(busRate) * travellers)
+        };
+    }
+    if (mode === "Cab") {
+        return { rate: "₹14/km/vehicle", cost: Math.round(distance * 14) };
+    }
+    return {
+        rate: "₹5/km/person (rough estimate)",
+        cost: Math.round(distance * 5 * travellers)
+    };
+}
+
+function showWhatIfOutput(title, lines, schedule) {
+    const output = document.getElementById("whatIfResult");
+    output.replaceChildren();
+    const card = document.createElement("article");
+    card.className = "total-cost";
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    card.appendChild(heading);
+    lines.forEach(text => {
+        const line = document.createElement("p");
+        line.textContent = text;
+        card.appendChild(line);
+    });
+    if (schedule) renderSchedule(card, schedule.places, schedule.days);
+
+    const applyButton = document.createElement("button");
+    applyButton.type = "button";
+    applyButton.className = "btn-next";
+    applyButton.textContent = "Apply this change to my plan";
+    applyButton.addEventListener("click", applyWhatIfChange);
+    card.appendChild(applyButton);
+    output.appendChild(card);
+}
+
+async function runWhatIf() {
+    const scenario = getValue("whatIfScenario");
+    const status = document.getElementById("whatIfStatus");
+    const button = document.getElementById("runWhatIf");
+    const baseCosts = getCosts();
+    const days = currentTripDays();
+    const places = [...whatIfPlaces];
+    lastWhatIfResult = null;
+    document.getElementById("whatIfResult").replaceChildren();
+    status.textContent = "";
+    button.disabled = true;
+
+    try {
+        if (scenario === "budget") {
+            const target = Number(getValue("whatIfBudget"));
+            if (!Number.isFinite(target) || target <= 0) {
+                throw new Error("Enter a budget greater than zero.");
+            }
+            const otherCosts = baseCosts.total - baseCosts.hotel;
+            const maxHotelPerNight = Math.max(0, Math.floor((target - otherCosts) / days));
+            const revisedHotel = Math.min(baseCosts.hotel, maxHotelPerNight * days);
+            const revisedTotal = otherCosts + revisedHotel;
+            lastWhatIfResult = { scenario, target, maxHotelPerNight };
+            showWhatIfOutput("Budget change simulation", [
+                `Current estimated trip cost: ${money(baseCosts.total)}.`,
+                `New budget: ${money(target)}. Revised estimate with a lower hotel budget: ${money(revisedTotal)}.`,
+                `Suggested maximum hotel budget: ${money(maxHotelPerNight)} per night.`,
+                revisedTotal > target
+                    ? `Still over budget by ${money(revisedTotal - target)}. Reduce other costs or remove lower-priority places.`
+                    : `Within the new budget by ${money(target - revisedTotal)}.`
+            ]);
+        } else if (scenario === "time") {
+            const reducedDays = Number(getValue("whatIfDays"));
+            if (!Number.isInteger(reducedDays) || reducedDays < 1 || reducedDays >= days) {
+                throw new Error("Choose a whole number of days less than the current trip duration.");
+            }
+            const schedule = { places, days: reducedDays };
+            const planned = schedulePlaces(places, reducedDays);
+            lastWhatIfResult = { scenario, days: reducedDays };
+            showWhatIfOutput(
+                "Reduced-time simulation",
+                [
+                    `${places.length - planned.unscheduled.length} of ${places.length} selected places fit in ${reducedDays} day(s).`,
+                    "Unscheduled places are listed below; remove lower-priority places or add a day to fit them."
+                ],
+                schedule
+            );
+        } else if (scenario === "place") {
+            const action = getValue("whatIfPlaceAction");
+            let revisedPlaces = [...places];
+            let changedPlace;
+
+            if (action === "add") {
+                if (!whatIfCandidates.length) await loadWhatIfCandidates();
+                const index = Number(getValue("whatIfPlace"));
+                changedPlace = whatIfCandidates[index];
+                if (!changedPlace) throw new Error("Choose an available place to add.");
+                revisedPlaces.push(changedPlace);
+            } else {
+                changedPlace = places[Number(getValue("whatIfPlace"))];
+                if (!changedPlace) throw new Error("Choose a place to remove from the plan.");
+                revisedPlaces = places.filter(place =>
+                    place.place_name !== changedPlace.place_name || place.city !== changedPlace.city
+                );
+            }
+
+            const schedule = { places: revisedPlaces, days };
+            const planned = schedulePlaces(revisedPlaces, days);
+            lastWhatIfResult = { scenario, places: revisedPlaces };
+            showWhatIfOutput(
+                action === "add" ? "Add-place simulation" :
+                    action === "closed" ? "Closed-place simulation" : "Remove-place simulation",
+                [
+                    action === "add"
+                        ? `${changedPlace.place_name} added to the simulated itinerary.`
+                        : `${changedPlace.place_name} ${action === "closed" ? "marked closed and removed" : "removed"} from the simulated itinerary.`,
+                    `${planned.unscheduled.length} place(s) do not fit within the current opening hours and trip duration.`
+                ],
+                schedule
+            );
+        } else if (scenario === "hotel") {
+            const type = getValue("whatIfHotelType");
+            const premiums = {
+                "Hostel": 0.8,
+                "Budget hotel": 1,
+                "Homestay": 1.1,
+                "Resort": 1.5,
+                "Luxury hotel": 2
+            };
+            const revisedHotel = Math.round(baseCosts.hotel * premiums[type]);
+            const revisedTotal = baseCosts.total - baseCosts.hotel + revisedHotel;
+            lastWhatIfResult = { scenario, type, revisedHotel };
+            showWhatIfOutput("Hotel unavailable simulation", [
+                `Alternative: ${type}. Estimated hotel cost: ${money(revisedHotel)}.`,
+                `Revised trip estimate: ${money(revisedTotal)}.`,
+                "Hotel availability and price are not verified; alternative price is a planning estimate."
+            ]);
+        } else if (scenario === "transport") {
+            const mode = getValue("whatIfTransport");
+            status.textContent = "Calculating the new mode’s distance and fare…";
+            const route = await requestRouteDistance(mode);
+            const fare = estimateWhatIfFare(
+                mode,
+                route.distance_km,
+                getValue("whatIfTrainClass"),
+                getValue("whatIfBusType")
+            );
+            const revisedTotal = baseCosts.total - baseCosts.transport + fare.cost;
+            lastWhatIfResult = { scenario, mode, route, fare };
+            showWhatIfOutput("Transport change simulation", [
+                `${mode} ${route.distance_type}: ${route.distance_km} km.`,
+                `Estimated fare: ${money(fare.cost)} (${fare.rate}).`,
+                `Revised trip estimate: ${money(revisedTotal)}.`
+            ]);
+        }
+    } catch (error) {
+        status.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
+}
+
+async function applyWhatIfChange() {
+    if (!lastWhatIfResult) return;
+    const change = lastWhatIfResult;
+
+    if (change.scenario === "budget") {
+        document.getElementById("hotelBudget").value = change.maxHotelPerNight;
+        if (tripPlan) {
+            tripPlan.budget = change.target;
+            tripPlan.hotelPerNight = change.maxHotelPerNight;
+        }
+    } else if (change.scenario === "time") {
+        if (tripPlan) tripPlan.days = change.days;
+    } else if (change.scenario === "place") {
+        whatIfPlaces = [...change.places];
+        if (tripPlan) tripPlan.places = [...whatIfPlaces];
+        populateWhatIfPlaces();
+    } else if (change.scenario === "hotel") {
+        document.getElementById("hotelBudget").value =
+            Math.ceil(change.revisedHotel / currentTripDays());
+    } else if (change.scenario === "transport") {
+        document.getElementById("transport").value = change.mode;
+        routeDistances = change.route;
+        document.getElementById("trainClassField").hidden = change.mode !== "Train";
+        document.getElementById("busTypeField").hidden = change.mode !== "Bus";
+        if (change.mode === "Train") {
+            document.getElementById("trainClass").value = getValue("whatIfTrainClass");
+        } else if (change.mode === "Bus") {
+            document.getElementById("busType").value = getValue("whatIfBusType");
+        }
+    }
+
+    if (tripPlan) {
+        sessionStorage.setItem("travelmateTripPlan", JSON.stringify(tripPlan));
+    }
+    await generateSummary();
+    document.getElementById("whatIfStatus").textContent =
+        "Change applied. Your trip summary has been updated.";
+    document.getElementById("whatIfResult").replaceChildren();
+    lastWhatIfResult = null;
+}
+
+function currentItineraryPayload() {
+    const costs = getCosts();
+    return {
+        ...(tripPlan || {}),
+        destination: getValue("destination"),
+        days: currentTripDays(),
+        people: Number(getValue("travellers")) || Number(tripPlan?.people) || 1,
+        budget: Number(tripPlan?.budget) || 0,
+        hotelPerNight: Number(getValue("hotelBudget")) || 0,
+        transportMode: getValue("transport"),
+        trainRate: getValue("trainClass"),
+        trainDate: getValue("trainDate"),
+        includeReturnJourney:
+            document.getElementById("includeReturnJourney").checked,
+        returnTrainDate: getValue("returnTrainDate"),
+        busRate: getValue("busType"),
+        startingCity: getValue("startingCity"),
+        destinationCity: getValue("destinationCity"),
+        transportDistance: routeDistances?.distance_km || 0,
+        transportDistanceType: routeDistances?.distance_type || "",
+        transportCost: costs.transport,
+        transportCostOverride: tripPlan?.transportCostOverride ?? null,
+        transportActualCost: getValue("actualTransportCost") !== ""
+            ? Number(getValue("actualTransportCost"))
+            : tripPlan?.transportActualCost ?? null,
+        travelStyle: getTravelStyle(),
+        foodCost: costs.food,
+        localTransportCost: costs.localTransport,
+        entryCost: Number(tripPlan?.entryCost) || 0,
+        otherCost: Number(tripPlan?.otherCost) || 0,
+        places: [...whatIfPlaces]
+    };
+}
+
+async function persistCurrentItinerary() {
+    const status = document.getElementById("savedItineraryStatus");
+    const response = await fetch("{% url 'save_itinerary' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": document.querySelector('meta[name="csrf-token"]').content
+        },
+        body: JSON.stringify(currentItineraryPayload())
+    });
+    const result = await response.json();
+    if (!response.ok) {
+        throw new Error(result.error || "Could not save your itinerary.");
+    }
+
+    tripPlan = {
+        ...currentItineraryPayload(),
+        savedItineraryId: result.id
+    };
+    sessionStorage.setItem("travelmateTripPlan", JSON.stringify(tripPlan));
+    status.textContent = "Itinerary saved to your account.";
+}
+
+document.getElementById("saveItineraryBtn").addEventListener("click", async event => {
+    const button = event.currentTarget;
+    const status = document.getElementById("savedItineraryStatus");
+    button.disabled = true;
+    status.textContent = "Saving itinerary…";
+    try {
+        await persistCurrentItinerary();
+    } catch (error) {
+        status.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
+});
+
+async function generateSummary() {
+    const c = getCosts();
+    const routeDetails = routeDistances
+        ? `${escapeAttr(routeDistances.distance_type)}: ${routeDistances.distance_km} km`
+        : "Distance and fare not calculated";
+
+    document.getElementById("finalSummary").innerHTML = `
+        <div class="result-card">
+            <h3>📍 Trip Details</h3>
+            <p>
+                <strong>Destination:</strong> ${escapeAttr(getValue("destination"))}<br>
+                ${tripPlan?.startDate && tripPlan?.endDate
+                    ? `<strong>Dates:</strong> ${escapeAttr(tripPlan.startDate)} – ${escapeAttr(tripPlan.endDate)}<br>`
+                    : ""}
+                <strong>Duration:</strong> ${currentTripDays()} day(s)
+            </p>
+        </div>
+
+        <div class="result-card">
+            <h3>🏨 Hotel Selection</h3>
+            <p>
+                <strong>City:</strong> ${escapeAttr(getValue("destination"))}<br>
+                ${tripPlan?.selectedHotelOffer
+                    ? `<strong>Selected offer:</strong> ${escapeAttr(tripPlan.selectedHotelOffer.name)} · ${escapeAttr(tripPlan.selectedHotelOffer.provider)}<br>`
+                    : ""}
+                <strong>${tripPlan?.selectedHotelOffer?.price_per_night != null
+                    ? "Selected offer per night:"
+                    : "Hotel budget per night:"}</strong>
+                ${tripPlan?.selectedHotelOffer?.price_per_night != null
+                    ? money(tripPlan.selectedHotelOffer.price_per_night)
+                    : money(getValue("hotelBudget"))}<br>
+                <strong>Hotel total:</strong> ${money(c.hotel)}
+            </p>
+        </div>
+
+        <div class="result-card">
+            <h3>🚌 Transport Suggestion</h3>
+            <p>
+                <strong>Mode:</strong> ${escapeAttr(getValue("transport") || "Not selected")}<br>
+                <strong>Route:</strong> ${escapeAttr(getValue("startingCity"))} → ${escapeAttr(getValue("destinationCity"))}<br>
+                ${getValue("transport") === "Train"
+                    ? `<strong>Train journey date:</strong> ${escapeAttr(getValue("trainDate") || "Not selected")}<br>`
+                    : ""}
+                <strong>Distance:</strong> ${routeDetails}<br>
+                <strong>Travellers:</strong> ${escapeAttr(getValue("travellers"))}<br>
+                <strong>Rate:</strong> ${escapeAttr(getTransportRateLabel())}<br>
+                <strong>${c.hasActualTransportCost
+                    ? "Entered booked travel cost:"
+                    : "Estimated travel cost:"}</strong> ${money(c.transport)}<br>
+                <strong>Travel style:</strong> ${escapeAttr(getTravelStyle())}
+            </p>
+        </div>
+
+        <div class="result-card">
+            <h3>💰 Budget Summary</h3>
+            <p>
+                <strong>${c.hotelPrice !== null
+                    ? `Selected hotel offer × ${currentTripNights()} night(s):`
+                    : c.hasSelectedHotelOffer
+                        ? "Hotel budget estimate (selected offer has no price):"
+                        : `Hotel budget estimate × ${currentTripNights()} night(s):`}</strong> ${money(c.hotel)}<br>
+                <strong>${c.hasActualTransportCost
+                    ? "Entered booked route transport:"
+                    : "Route transport estimate:"}</strong> ${money(c.transport)}<br>
+                <strong>Plan Trip food:</strong> ${c.foodAvailable ? money(c.food) : "Unavailable"}<br>
+                <strong>Plan Trip local transport:</strong> ${c.localTransportAvailable ? money(c.localTransport) : "Unavailable"}<br>
+                <strong>Plan Trip activities and entry fees:</strong> ${c.entryAvailable ? money(c.entry) : "Unavailable"}<br>
+                <strong>Plan Trip other expenses:</strong> ${c.otherAvailable ? money(c.other) : "Unavailable"}
+            </p>
+
+            <div class="total-cost">
+                <h3>Combined Trip Cost</h3>
+                <p class="amount">${money(c.total)}</p>
+                <p style="margin-top:10px">
+                    ${c.budget > 0
+                        ? `Your budget: ${money(c.budget)}<br>${
+                            c.total <= c.budget
+                                ? `Within budget by ${money(c.budget - c.total)}`
+                                : `Over budget by ${money(c.total - c.budget)}`
+                        }`
+                        : "No trip budget was supplied."}
+                </p>
+            </div>
+        </div>
+
+        <p class="subtitle" style="font-size:18px">
+            Note: Hotel links open external booking providers. The selected
+            listing price is an estimate (per night × stay nights), not a confirmed
+            checkout total. Enter your actual booked route transport amount to
+            replace its estimate. Plan Trip accommodation and arrival/departure
+            transport amounts are excluded from this total.
+            RailCore train schedules are date-specific; its seat availability
+            and fare summaries may be stale. Flight results show status, not
+            future schedules or confirmed fares.
+        </p>
+    `;
+
+    if (tripPlan || whatIfPlaces.length) {
+        const placesCard = document.createElement("article");
+        placesCard.className = "result-card";
+        const heading = document.createElement("h3");
+        heading.textContent = `📍 Selected places (${whatIfPlaces.length})`;
+        const placeList = document.createElement("p");
+        placeList.textContent = whatIfPlaces.length
+            ? whatIfPlaces.map(place => place.place_name).join(", ")
+            : "No places currently selected.";
+        placesCard.append(heading, placeList);
+        renderSchedule(placesCard, whatIfPlaces, currentTripDays());
+        document.getElementById("finalSummary").prepend(placesCard);
+    }
+
+    const status = document.getElementById("savedItineraryStatus");
+    status.textContent = "";
+    try {
+        await persistCurrentItinerary();
+    } catch (error) {
+        status.textContent = error.message;
+    }
+}
+
+function getTransportRateLabel() {
+    return getSelectedFare().rateLabel;
+}
+
+function updateTransportBackground() {
+    document.getElementById("transportStep").classList.toggle(
+        "train-selected",
+        getValue("transport") === "Train"
+    );
+}
+
+function clearActualTransportCost() {
+    document.getElementById("actualTransportCost").value = "";
+    if (tripPlan) {
+        tripPlan.transportActualCost = null;
+        sessionStorage.setItem("travelmateTripPlan", JSON.stringify(tripPlan));
+    }
+}
+
+document.getElementById("transport").addEventListener("change", () => {
+    const mode = getValue("transport");
+    clearActualTransportCost();
+    updateTransportBackground();
+    document.getElementById("trainClassField").hidden = mode !== "Train";
+    document.getElementById("trainDateField").hidden = mode !== "Train";
+    document.getElementById("trainSearchPanel").hidden = mode !== "Train";
+    document.getElementById("busTypeField").hidden = mode !== "Bus";
+    document.getElementById("flightSearchPanel").hidden = mode !== "Flight";
+    clearRouteResults("Transport mode changed. Calculating the selected mode…");
+    if (mode === "Train" && (!getValue("startingCity") || !getValue("destinationCity"))) {
+        clearTrainResults("Enter both cities and choose a journey date to search trains.");
+    } else if (mode === "Train" && !getValue("trainDate")) {
+        clearTrainResults("Choose a journey date to search RailCore train routes.");
+    }
+    if (mode === "Flight" && (!getValue("startingCity") || !getValue("destinationCity"))) {
+        clearFlightResults("Enter both cities to search route-specific flights.");
+    }
+    if (mode && getValue("startingCity") && getValue("destinationCity")) {
+        calculateRoute();
+    }
+});
+
+document.getElementById("destination").addEventListener("input", () => {
+    const city = getValue("destination");
+    if (
+        tripPlan?.selectedHotelOffer &&
+        city.toLocaleLowerCase() !==
+            String(tripPlan.selectedHotelOffer.city || "").toLocaleLowerCase()
+    ) {
+        tripPlan.selectedHotelOffer = null;
+        sessionStorage.setItem("travelmateTripPlan", JSON.stringify(tripPlan));
+    }
+    scheduleHotelSearch();
+});
+document.getElementById("searchHotelsBtn").addEventListener("click", () => {
+    window.clearTimeout(hotelSearchDebounceTimer);
+    searchHotels();
+});
+document.getElementById("searchTrainsBtn").addEventListener("click", searchTrainOptions);
+document.getElementById("searchReturnTrainsBtn").addEventListener(
+    "click",
+    searchReturnTrainOptions
+);
+document.getElementById("trainDate").addEventListener("change", () => {
+    updateReturnTrainDateMinimum();
+    clearTrainResults();
+    if (
+        getValue("transport") === "Train" &&
+        getValue("startingCity") &&
+        getValue("destinationCity")
+    ) {
+        searchTrainOptions();
+    } else if (getValue("transport") === "Train") {
+        clearTrainResults("Enter both cities to search RailCore train routes.");
+    }
+});
+
+document.getElementById("includeReturnJourney").addEventListener("change", event => {
+    const returnDateField = document.getElementById("returnTrainDateField");
+    returnDateField.hidden = !event.currentTarget.checked;
+    updateReturnTrainDateMinimum();
+    clearReturnTrainResults(
+        event.currentTarget.checked
+            ? "Choose a return date, then search return trains."
+            : ""
+    );
+    if (tripPlan) {
+        tripPlan.includeReturnJourney = event.currentTarget.checked;
+        sessionStorage.setItem("travelmateTripPlan", JSON.stringify(tripPlan));
+    }
+});
+
+document.getElementById("returnTrainDate").addEventListener("change", () => {
+    clearReturnTrainResults("Search again to refresh return trains for this date.");
+});
+
+document.getElementById("whatIfLink").addEventListener("click", () => {
+    const savedTrip = currentItineraryPayload();
+    sessionStorage.setItem("travelmateTripPlan", JSON.stringify(savedTrip));
+});
+
+["startingCity", "destinationCity"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => {
+        clearActualTransportCost();
+        clearRouteResults("City changed. Recalculate the route and fares.");
+        if (getValue("transport") === "Flight") {
+            document.getElementById("flightSearchPanel").hidden = false;
+            clearFlightResults("Route changed. Searching again shortly…");
+        }
+        if (getValue("transport") === "Train") {
+            document.getElementById("trainSearchPanel").hidden = false;
+            clearTrainResults("Route changed. Search again to refresh train results.");
+        }
+        window.clearTimeout(routeDebounceTimer);
+        if (getValue("transport") === "Train") return;
+        if (getValue("startingCity") && getValue("destinationCity")) {
+            routeDebounceTimer = window.setTimeout(calculateRoute, 700);
+        }
+    });
+    document.getElementById(id).addEventListener("change", () => {
+        if (
+            getValue("transport") === "Train" &&
+            getValue("startingCity") &&
+            getValue("destinationCity")
+        ) {
+            calculateRoute();
+        }
+    });
+});
+
+["travellers", "trainClass", "busType"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderFareEstimates);
+    document.getElementById(id).addEventListener("change", renderFareEstimates);
+});
+
+document.getElementById("trainClass").addEventListener("change", () => {
+    if (displayedTrainJourneys.length) {
+        renderTrainResults(
+            displayedTrainJourneys.filter(
+                journey => journey.label === "Going trains"
+            ),
+            "trainSearchResults"
+        );
+        renderTrainResults(
+            displayedTrainJourneys.filter(
+                journey => journey.label === "Return trains"
+            ),
+            "returnTrainSearchResults"
+        );
+    }
+});
+
+["hotelBudget", "travellers"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => {
+        if (currentStep === 2) updateBudgetPreview();
+    });
+});
+
+document.getElementById("actualTransportCost").addEventListener("input", event => {
+    const value = event.currentTarget.value;
+    if (tripPlan) {
+        tripPlan.transportActualCost = value === "" ? null : Number(value);
+        sessionStorage.setItem("travelmateTripPlan", JSON.stringify(tripPlan));
+    }
+    if (currentStep === 2) updateBudgetPreview();
+    if (currentStep === 3) generateSummary();
+});
+
+if (tripPlan) {
+    if (tripPlan.people > 0) {
+        document.getElementById("travellers").value = tripPlan.people;
+    }
+    if (tripPlan.hotelPerNight > 0) {
+        document.getElementById("hotelBudget").value = tripPlan.hotelPerNight;
+    }
+    if (tripPlan.transportActualCost != null) {
+        document.getElementById("actualTransportCost").value =
+            tripPlan.transportActualCost;
+    }
+    if (tripPlan.transportMode) {
+        document.getElementById("transport").value = tripPlan.transportMode;
+    }
+    if (tripPlan.trainDate) {
+        document.getElementById("trainDate").value = tripPlan.trainDate;
+    }
+    if (tripPlan.includeReturnJourney) {
+        document.getElementById("includeReturnJourney").checked = true;
+        document.getElementById("returnTrainDateField").hidden = false;
+    }
+    if (tripPlan.returnTrainDate) {
+        document.getElementById("returnTrainDate").value = tripPlan.returnTrainDate;
+    }
+    if (tripPlan.startingCity) {
+        document.getElementById("startingCity").value = tripPlan.startingCity;
+    }
+    if (tripPlan.trainRate) {
+        document.getElementById("trainClass").value = tripPlan.trainRate;
+    }
+    if (tripPlan.busRate) {
+        document.getElementById("busType").value = tripPlan.busRate;
+    }
+    if (tripPlan.transportMode && tripPlan.transportDistance > 0) {
+        routeDistances = {
+            mode: tripPlan.transportMode,
+            distance_km: tripPlan.transportDistance,
+            distance_type: tripPlan.transportDistanceType
+        };
+        document.getElementById("trainClassField").hidden =
+            tripPlan.transportMode !== "Train";
+        document.getElementById("trainDateField").hidden =
+            tripPlan.transportMode !== "Train";
+        document.getElementById("trainSearchPanel").hidden =
+            tripPlan.transportMode !== "Train";
+        document.getElementById("busTypeField").hidden =
+            tripPlan.transportMode !== "Bus";
+        renderFareEstimates();
+    }
+}
+
+updateReturnTrainDateMinimum();
+
+if (requestedBookingSection === "hotels") currentStep = 1;
+if (requestedBookingSection === "transport") currentStep = 0;
+
+document.getElementById("destination").value = bookingDestination;
+document.getElementById("destinationCity").value = bookingDestinationCity;
+
+if (getValue("destination")) {
+    searchHotels();
+}
+
+const currentTransport = getValue("transport");
+updateTransportBackground();
+document.getElementById("flightSearchPanel").hidden = currentTransport !== "Flight";
+document.getElementById("trainDateField").hidden = currentTransport !== "Train";
+document.getElementById("trainSearchPanel").hidden = currentTransport !== "Train";
+if (currentTransport === "Flight") {
+    if (getValue("startingCity") && getValue("destinationCity")) {
+        searchFlightOptions(getValue("startingCity"), getValue("destinationCity"));
+    } else {
+        clearFlightResults("Enter both cities to search route-specific flights.");
+    }
+}
+if (currentTransport === "Train") {
+    if (
+        getValue("startingCity") &&
+        getValue("destinationCity") &&
+        getValue("trainDate")
+    ) {
+        searchTrainOptions();
+    } else {
+        clearTrainResults("Enter both cities and choose a journey date to search trains.");
+    }
+}
+
+if (tripPlan && new URLSearchParams(window.location.search).get("show_summary") === "1") {
+    generateSummary();
+    currentStep = 3;
+}
+
+showStep();
+</script>
+
+</body>
+</html>

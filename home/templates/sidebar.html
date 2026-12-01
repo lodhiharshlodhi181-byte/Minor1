@@ -1,0 +1,44 @@
+<header class="app-navbar">
+    <a class="app-navbar-logo" href="{% url 'dashboard' %}" aria-label="TravelMate home">
+        <span class="app-navbar-mark" aria-hidden="true">✈</span>
+        <span><span class="app-navbar-brand-main">Travel</span><span class="app-navbar-brand-accent">Mate</span></span>
+    </a>
+    <nav class="app-navbar-links" aria-label="Main navigation">
+        <a href="{% url 'dashboard' %}" title="Dashboard"
+           {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+        <a href="{% url 'plantrip' %}" title="Plan Trip"
+           {% if request.resolver_match.url_name == 'plantrip' %}aria-current="page"{% endif %}>Plan Trip</a>
+        <details class="app-navbar-bookings">
+            <summary title="Bookings"
+                     {% if request.resolver_match.url_name == 'itinerary' %}aria-current="page"{% endif %}>
+                Bookings
+            </summary>
+            <div class="app-navbar-menu" aria-label="Booking sections">
+                <a href="{% url 'itinerary' %}?section=hotels">Hotels</a>
+                <a href="{% url 'itinerary' %}?section=transport">Transport</a>
+            </div>
+        </details>
+        <a id="whatIfLink" href="{% url 'what_if' %}" title="What-If Engine"
+           {% if request.resolver_match.url_name == 'what_if' %}aria-current="page"{% endif %}>What-If Engine</a>
+        {% if not request.session.travelmate_user_id %}
+        <a href="{% url 'signup' %}" title="Sign Up"
+           {% if request.resolver_match.url_name == 'signup' %}aria-current="page"{% endif %}>Sign Up</a>
+        {% endif %}
+    </nav>
+    {% if request.session.travelmate_user_id %}
+    <a class="app-navbar-account" href="{% url 'profile' %}"
+       {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" />
+        </svg>
+        <span class="app-navbar-account-name">{{ request.session.travelmate_user_name|default:"My Profile" }}</span>
+    </a>
+    {% else %}
+    <a class="app-navbar-account" href="{% url 'login' %}">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" />
+        </svg>
+        <span class="app-navbar-account-name">Login</span>
+    </a>
+    {% endif %}
+</header>
